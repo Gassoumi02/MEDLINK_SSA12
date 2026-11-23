@@ -1,0 +1,57 @@
+{
+  "realm": "medilink",
+  "enabled": true,
+  "accessTokenLifespan": 1800,
+  "roles": {
+    "realm": [
+      { "name": "donor", "description": "Blood donor" },
+      { "name": "hospital", "description": "Hospital staff" },
+      { "name": "pharmacy", "description": "Pharmacy staff" },
+      { "name": "admin", "description": "MediLink administrator" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "medilink-frontend",
+      "name": "MediLink frontend",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://localhost:3000/*"],
+      "webOrigins": ["+"]
+    }
+  ],
+  "users": [
+    {
+      "id": "admin", "username": "admin", "enabled": true, "emailVerified": true,
+      "email": "admin@medilink.tn", "firstName": "Admin", "lastName": "MediLink",
+      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
+      "realmRoles": ["admin"]
+    },
+    {
+      "id": "hospital", "username": "hospital", "enabled": true, "emailVerified": true,
+      "email": "contact@charlesnicolle.tn", "firstName": "Service", "lastName": "Hematologie",
+      "credentials": [{ "type": "password", "value": "hospital", "temporary": false }],
+      "realmRoles": ["hospital"]
+    },
+    {
+      "id": "pharmacy", "username": "pharmacy", "enabled": true, "emailVerified": true,
+      "email": "contact@pharmacie-centrale.tn", "firstName": "Pharmacie", "lastName": "Centrale",
+      "credentials": [{ "type": "password", "value": "pharmacy", "temporary": false }],
+      "realmRoles": ["pharmacy"]
+    },
+    {
+      "id": "donor", "username": "donor", "enabled": true, "emailVerified": true,
+      "email": "amira.trabelsi@example.com", "firstName": "Amira", "lastName": "Trabelsi",
+      "credentials": [{ "type": "password", "value": "donor", "temporary": false }],
+      "realmRoles": ["donor"]
+    },
+    {
+      "username": "newdonor", "enabled": true, "emailVerified": true,
+      "email": "new.donor@example.com", "firstName": "New", "lastName": "Donor",
+      "credentials": [{ "type": "password", "value": "newdonor", "temporary": false }],
+      "realmRoles": ["donor"]
+    }
+  ]
+}
