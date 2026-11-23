@@ -1,0 +1,21 @@
+# Run with no external dependency: .\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=dev
+# In-memory H2 database, no Eureka, no Keycloak (every endpoint is open).
+spring:
+  datasource:
+    url: jdbc:h2:mem:medilink_users;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  h2:
+    console:
+      enabled: true
+
+eureka:
+  client:
+    enabled: false
+
+medilink:
+  security:
+    enabled: false
