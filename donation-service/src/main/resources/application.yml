@@ -1,0 +1,73 @@
+# MediLink - Donation Service
+# Default profile: local run with Elasticsearch, Eureka and Keycloak on localhost.
+# Profiles: docker (inside docker compose), dev (no external dependency: in-memory store, no Eureka, no Keycloak).
+
+server:
+  port: 8085
+
+spring:
+  application:
+    name: donation-service
+  elasticsearch:
+    uris: ${ELASTICSEARCH_URIS:http://localhost:9200}
+    connection-timeout: 2s
+    socket-timeout: 10s
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/medilink}
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+      client:
+        config:
+          default:
+            connect-timeout: 2000
+            read-timeout: 3000
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+medilink:
+  security:
+    enabled: ${SECURITY_ENABLED:true}
+  demo-data:
+    enabled: ${DEMO_DATA_ENABLED:true}
+  # elasticsearch (default) or memory
+  store: ${MEDILINK_STORE:elasticsearch}
+  donation:
+    min-days-between: ${DONATION_MIN_DAYS_BETWEEN:56}
+    stock-retry-ms: ${STOCK_RETRY_MS:30000}
+    zone: ${DONATION_ZONE:Africa/Tunis}
+  clients:
+    # Blank = Eureka lookup of "stock-service"; a URL bypasses Eureka (stubs, tests).
+    stock-service-url: ${STOCK_SERVICE_URL:}
+    timeout-ms: 3000
+  # Keycloak client-credentials login for calls without a caller (stock retry job). See README.
+  service-auth:
+    enabled: ${SERVICE_AUTH_ENABLED:false}
+    token-uri: ${SERVICE_AUTH_TOKEN_URI:http://localhost:8180/realms/medilink/protocol/openid-connect/token}
+    client-id: ${SERVICE_AUTH_CLIENT_ID:donation-service}
+    client-secret: ${SERVICE_AUTH_CLIENT_SECRET:}

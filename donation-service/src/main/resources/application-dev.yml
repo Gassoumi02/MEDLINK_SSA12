@@ -1,0 +1,19 @@
+# Run with no external dependency: .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
+# In-memory store, no Elasticsearch, no Eureka, no Keycloak (every endpoint is open).
+# Stock is not reachable (no Eureka, no URL): donations are saved with stockUpdated=false and retried.
+# Set STOCK_SERVICE_URL=http://localhost:8084 to call a locally running stock-service.
+eureka:
+  client:
+    enabled: false
+
+management:
+  health:
+    elasticsearch:
+      enabled: false
+
+medilink:
+  store: memory
+  security:
+    enabled: false
+  service-auth:
+    enabled: false
