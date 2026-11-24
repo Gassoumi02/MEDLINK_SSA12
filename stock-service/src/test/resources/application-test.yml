@@ -1,0 +1,8 @@
+# The Neo4j URI comes from the in-process harness (AbstractNeo4jTest, @DynamicPropertySource).
+eureka:
+  client:
+    enabled: false
+
+medilink:
+  demo-data:
+    enabled: false
