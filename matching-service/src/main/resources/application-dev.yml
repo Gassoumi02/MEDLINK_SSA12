@@ -1,0 +1,22 @@
+# Run with no external dependency: .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
+# In-memory store (no Redis), no Eureka, no Keycloak (every endpoint is open).
+# Other services are called on localhost; when one is not running, its fallback is used.
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisReactiveAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+eureka:
+  client:
+    enabled: false
+
+medilink:
+  security:
+    enabled: false
+  store: memory
+  clients:
+    request-service-url: ${REQUEST_SERVICE_URL:http://localhost:8082}
+    user-service-url: ${USER_SERVICE_URL:http://localhost:8081}
+    donation-service-url: ${DONATION_SERVICE_URL:http://localhost:8085}
