@@ -1,0 +1,22 @@
+# Local override: build every image from the sibling per-service folders (C:\Users\MSI\medlink-*)
+# instead of the monorepo layout. Use it from this folder:
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+services:
+  eureka-server:
+    build: { context: ./eureka-server }
+  api-gateway:
+    build: { context: ../medlink-gateway/api-gateway }
+  frontend:
+    build: { context: ../medlink-frontend/frontend }
+  user-service:
+    build: { context: ../medlink-user/user-service }
+  request-service:
+    build: { context: ../medlink-request/request-service }
+  appointment-service:
+    build: { context: ../medlink-appointment/appointment-service }
+  stock-service:
+    build: { context: ../medlink-stock/stock-service }
+  donation-service:
+    build: { context: ../medlink-donation/donation-service }
+  matching-service:
+    build: { context: ../medlink-matching/matching-service }
