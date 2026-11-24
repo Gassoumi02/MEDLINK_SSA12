@@ -1,0 +1,81 @@
+# MediLink - Request Service
+# Default profile: local run with MongoDB, Eureka and Keycloak on localhost.
+# Profiles: docker (inside docker compose), dev (no external dependency: embedded MongoDB, no Eureka, no Keycloak).
+
+server:
+  port: 8082
+
+spring:
+  application:
+    name: request-service
+  autoconfigure:
+    # Embedded MongoDB is only for the dev profile and the tests (they reset this list).
+    exclude: de.flapdoodle.embed.mongo.spring.autoconfigure.EmbeddedMongoAutoConfiguration
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/medilink_requests}
+      auto-index-creation: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/medilink}
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+      client:
+        config:
+          default:
+            connect-timeout: 2000
+            read-timeout: 3000
+            logger-level: basic
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        automatic-transition-from-open-to-half-open-enabled: true
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 3s
+        cancel-running-future: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+medilink:
+  security:
+    enabled: ${SECURITY_ENABLED:true}
+  demo-data:
+    enabled: ${DEMO_DATA_ENABLED:true}
+  clients:
+    # Blank = Eureka lookup of "user-service". Set a URL (e.g. http://localhost:8081) to bypass Eureka.
+    user-service-url: ${USER_SERVICE_URL:}

@@ -1,0 +1,26 @@
+# Run with no external dependency: .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
+# Embedded MongoDB (Flapdoodle, downloaded once into ~/.embedmongo), no Eureka, no Keycloak (every endpoint is open).
+# User service: unreachable by default, so new requests are saved as TO_VERIFY (fallback).
+# Set USER_SERVICE_URL=http://localhost:8081 to check sites against a locally running User service.
+spring:
+  autoconfigure:
+    exclude: ""
+
+de:
+  flapdoodle:
+    mongodb:
+      embedded:
+        version: 7.0.14
+
+eureka:
+  client:
+    enabled: false
+
+medilink:
+  security:
+    enabled: false
+
+logging:
+  level:
+    # mongod writes one JSON line per event at INFO
+    de.flapdoodle.embed.mongo.spring.autoconfigure.EmbeddedMongo: warn
