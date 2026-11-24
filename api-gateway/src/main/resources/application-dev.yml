@@ -1,0 +1,17 @@
+# Run with no Eureka and no Keycloak: .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
+# Static routes to the services on localhost:8081..8086, every endpoint open.
+# Add --medilink.security.enabled=true to validate real Keycloak tokens (Keycloak on :8180).
+eureka:
+  client:
+    enabled: false
+
+medilink:
+  security:
+    enabled: ${SECURITY_ENABLED:false}
+  services:
+    user-service: http://localhost:8081
+    request-service: http://localhost:8082
+    appointment-service: http://localhost:8083
+    stock-service: http://localhost:8084
+    donation-service: http://localhost:8085
+    matching-service: http://localhost:8086
