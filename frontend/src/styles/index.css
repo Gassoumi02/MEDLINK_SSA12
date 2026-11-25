@@ -1,0 +1,284 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- Design tokens (UI-SPEC) ---------- */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f2f2f7;
+  --surface: #ffffff;
+  --surface-2: #f9f9fb;
+  --separator: rgba(60, 60, 67, 0.12);
+  --label: #1d1d1f;
+  --label-2: #636366;
+  --label-3: #aeaeb2;
+  --blue: #007aff;
+  --red: #ff3b30;
+  --pink: #ff2d55;
+  --green: #34c759;
+  --orange: #ff9500;
+  --indigo: #5856d6;
+  --fill: rgba(120, 120, 128, 0.12);
+  --fill-strong: rgba(120, 120, 128, 0.2);
+
+  /* Text colours that keep AA contrast on tinted fills */
+  --red-ink: #c10012;
+  --green-ink: #1a7431;
+  --orange-ink: #b02e00;
+  --blue-ink: #0058b9;
+  --pink-ink: #c00d3e;
+  --indigo-ink: #4b49c4;
+
+  /* Solid fills that carry white text at AA (Apple's accessible variants) */
+  --blue-fill: #0066cc;
+  --pink-fill: #d3003f;
+  --green-fill: #1f7a36;
+  --red-fill: #d70015;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.06), 0 24px 64px rgba(0, 0, 0, 0.16);
+  --material: color-mix(in srgb, var(--surface) 72%, transparent);
+  --scrim: rgba(0, 0, 0, 0.32);
+  --seg-thumb: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --surface-2: #2c2c2e;
+    --separator: rgba(84, 84, 88, 0.6);
+    --label: #f5f5f7;
+    --label-2: #a1a1a6;
+    --label-3: #636366;
+    --blue: #0a84ff;
+    --red: #ff453a;
+    --pink: #ff375f;
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --indigo: #5e5ce6;
+    --fill: rgba(120, 120, 128, 0.24);
+    --fill-strong: rgba(120, 120, 128, 0.36);
+    --red-ink: #ff6961;
+    --green-ink: #30d158;
+    --orange-ink: #ffb340;
+    --blue-ink: #409cff;
+    --pink-ink: #ff6482;
+    --indigo-ink: #9d9bff;
+    --blue-fill: #0060df;
+    --pink-fill: #d0104a;
+    --green-fill: #1f7a36;
+    --red-fill: #d70015;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.24);
+    --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.4), 0 24px 64px rgba(0, 0, 0, 0.6);
+    --scrim: rgba(0, 0, 0, 0.56);
+  --seg-thumb: #636366;
+  }
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --separator: rgba(84, 84, 88, 0.6);
+  --label: #f5f5f7;
+  --label-2: #a1a1a6;
+  --label-3: #636366;
+  --blue: #0a84ff;
+  --red: #ff453a;
+  --pink: #ff375f;
+  --green: #30d158;
+  --orange: #ff9f0a;
+  --indigo: #5e5ce6;
+  --fill: rgba(120, 120, 128, 0.24);
+  --fill-strong: rgba(120, 120, 128, 0.36);
+  --red-ink: #ff6961;
+  --green-ink: #30d158;
+  --orange-ink: #ffb340;
+  --blue-ink: #409cff;
+  --pink-ink: #ff6482;
+  --indigo-ink: #9d9bff;
+  --blue-fill: #0060df;
+  --pink-fill: #d0104a;
+  --green-fill: #1f7a36;
+  --red-fill: #d70015;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.24);
+  --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.4), 0 24px 64px rgba(0, 0, 0, 0.6);
+  --scrim: rgba(0, 0, 0, 0.56);
+  --seg-thumb: #636366;
+}
+
+/* Derived tints (re-evaluated per theme because they reference the tokens) */
+:root,
+[data-theme] {
+  --blue-tint: color-mix(in srgb, var(--blue) 14%, transparent);
+  --red-tint: color-mix(in srgb, var(--red) 14%, transparent);
+  --pink-tint: color-mix(in srgb, var(--pink) 14%, transparent);
+  --green-tint: color-mix(in srgb, var(--green) 16%, transparent);
+  --orange-tint: color-mix(in srgb, var(--orange) 16%, transparent);
+  --indigo-tint: color-mix(in srgb, var(--indigo) 14%, transparent);
+  --material: color-mix(in srgb, var(--surface) 72%, transparent);
+  --body-size: 17px;
+  --body-leading: 22px;
+  --callout-size: 16px;
+  --callout-leading: 21px;
+}
+
+@media (min-width: 1024px) {
+  :root,
+  [data-theme] {
+    --body-size: 15px;
+    --body-leading: 20px;
+    --callout-size: 14px;
+    --callout-leading: 19px;
+  }
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-bg font-sans text-body text-label;
+    margin: 0;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+  [data-theme] {
+    color: var(--label);
+  }
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 35%, transparent);
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--blue) 25%, transparent);
+  }
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer utilities {
+  .material {
+    background: var(--material);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  .hairline-b {
+    box-shadow: inset 0 -0.5px 0 var(--separator);
+  }
+  .hairline-t {
+    box-shadow: inset 0 0.5px 0 var(--separator);
+  }
+  .hairline-r {
+    box-shadow: inset -0.5px 0 0 var(--separator);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* ---------- Skeleton shimmer ---------- */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--fill);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--surface) 55%, transparent),
+    transparent
+  );
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* ---------- Leaflet ---------- */
+.leaflet-container {
+  font-family: inherit;
+  background: var(--surface-2);
+}
+.leaflet-control-attribution {
+  font-size: 10px;
+  background: var(--material) !important;
+  color: var(--label-2) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-top-left-radius: 8px;
+}
+.leaflet-control-attribution a {
+  color: var(--label-2) !important;
+}
+.leaflet-bar {
+  border: none !important;
+  box-shadow: var(--shadow-card) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+}
+.leaflet-bar a {
+  background: var(--material) !important;
+  color: var(--label) !important;
+  border-bottom-color: var(--separator) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.ml-pin {
+  background: none;
+  border: none;
+}
+/* Stock OSM tiles are busy and saturated: calm them into a quiet backdrop.
+   The filter sits on the tile pane only, so pins and donor dots keep their full colour. */
+.ml-map--osm-light .leaflet-tile-pane {
+  filter: saturate(0.4) contrast(0.9) brightness(1.05);
+}
+.ml-map--osm-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.88) contrast(0.82) saturate(0.3);
+}
+/* Hide the hairline seams between raster tiles on high-DPI screens: overlap tiles by half a pixel,
+   and drop Leaflet's plus-lighter blend, which would brighten that overlap into a visible line. */
+.ml-map .leaflet-tile-container img.leaflet-tile {
+  width: 256.5px !important;
+  height: 256.5px !important;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
