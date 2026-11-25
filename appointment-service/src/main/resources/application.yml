@@ -67,8 +67,10 @@ medilink:
     user-service-url: ${USER_SERVICE_URL:}
     # Donation: POST /api/donations when an appointment is completed with recordDonation=true. Blank = Eureka.
     donation-service-url: ${DONATION_SERVICE_URL:}
-    # Resilience4j time limiter applied to every Feign call.
+    # Resilience4j time limiter applied to every Feign call (except Donation, below).
     timeout: 3s
+    # Donation client: Feign read timeout AND time limiter of POST /api/donations (ES save + synchronous Stock call).
+    donation-timeout: ${DONATION_TIMEOUT:10s}
   ownership:
     # How long the caller's MediLink user id (from GET /api/users/me) is cached per JWT "sub".
     cache-ttl: ${OWNERSHIP_CACHE_TTL:5m}

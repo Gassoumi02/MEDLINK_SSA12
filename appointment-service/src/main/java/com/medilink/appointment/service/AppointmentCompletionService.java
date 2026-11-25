@@ -17,6 +17,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
 /**
  * {@code PATCH /api/appointments/{id}/complete}. Order matters:
  * <ol>
@@ -31,6 +35,10 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class AppointmentCompletionService {
+
+    /** recorded:false reason when neither the record call nor the history lookup answered. */
+    public static final String UNKNOWN_OUTCOME =
+            "Donation service unavailable, the donation may still have been recorded; check the donor's history";
 
     private final AppointmentService appointments;
     private final UserClient userClient;
@@ -68,7 +76,7 @@ public class AppointmentCompletionService {
             DonationDto donation = donationClient.record(new NewDonation(appointment.donorId(),
                     appointment.siteId(), bloodGroup, quantity, appointment.requestId(), appointment.id()));
             if (donation == null || donation.id() == null) {
-                return notRecorded(appointment, DonationUnavailableException.MESSAGE);
+                return reconcile(appointment);
             }
             log.info("Appointment {}: donation {} recorded (stockUpdated={})", appointment.id(), donation.id(),
                     donation.stockUpdated());
@@ -76,11 +84,38 @@ public class AppointmentCompletionService {
         } catch (DonationRejectedException e) {
             return notRecorded(appointment, e.getMessage());
         } catch (DonationUnavailableException e) {
-            return notRecorded(appointment, DonationUnavailableException.MESSAGE);
+            return reconcile(appointment);
         } catch (RuntimeException e) {
             log.warn("Unexpected error recording the donation of appointment {}", appointment.id(), e);
-            return notRecorded(appointment, DonationUnavailableException.MESSAGE);
+            return reconcile(appointment);
         }
+    }
+
+    /**
+     * The record call timed out or failed, but Donation may have saved the donation anyway (slow Elasticsearch
+     * + Stock). Look it up in the donor's history (GET /api/donations/donor/{donorId}) by appointmentId:
+     * found → recorded:true with a note; not found → recorded:false "Donation service unavailable";
+     * lookup failed too → recorded:false, "may still have been recorded".
+     */
+    DonationOutcome reconcile(AppointmentResponse appointment) {
+        List<DonationDto> history;
+        try {
+            history = donationClient.byDonor(appointment.donorId());
+        } catch (RuntimeException e) {
+            return notRecorded(appointment, UNKNOWN_OUTCOME);
+        }
+        if (history == null) {
+            return notRecorded(appointment, UNKNOWN_OUTCOME);
+        }
+        Optional<DonationDto> found = history.stream()
+                .filter(d -> d != null && d.id() != null && Objects.equals(d.appointmentId(), appointment.id()))
+                .findFirst();
+        if (found.isPresent()) {
+            log.info("Appointment {}: donation {} confirmed in the donor's history after a slow response",
+                    appointment.id(), found.get().id());
+            return DonationOutcome.confirmed(found.get().id(), found.get().stockUpdated());
+        }
+        return notRecorded(appointment, DonationUnavailableException.MESSAGE);
     }
 
     private static DonationOutcome notRecorded(AppointmentResponse appointment, String reason) {

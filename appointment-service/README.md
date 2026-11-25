@@ -26,7 +26,8 @@ On Linux/macOS use `./mvnw`. Tests: `.\mvnw.cmd verify` (H2 + WireMock, no Docke
 | `medilink.clients.user-service-url` | `USER_SERVICE_URL` | blank = Eureka lookup of `user-service`. Used for `GET /api/users/me` (ownership rule) and `GET /api/users/{id}` (blood group on complete) |
 | `medilink.clients.donation-service-url` | `DONATION_SERVICE_URL` | blank = Eureka lookup of `donation-service`. Used for `POST /api/donations` on complete with `recordDonation:true` |
 | `medilink.ownership.cache-ttl` | `OWNERSHIP_CACHE_TTL` | `5m`: how long a donor's MediLink id (from `/api/users/me`) is cached per JWT `sub` |
-| `medilink.clients.timeout` | - | `3s` Resilience4j time limiter of every Feign call |
+| `medilink.clients.timeout` | - | `3s` Resilience4j time limiter of every Feign call, except Donation `POST /api/donations` |
+| `medilink.clients.donation-timeout` | `DONATION_TIMEOUT` | `10s`: Feign read timeout of the Donation client and time limiter of `POST /api/donations` (instance `DonationClientrecordNewDonation`) |
 | `medilink.appointments.slot-capacity` | `SLOT_CAPACITY` | `2` BOOKED appointments per site and slot |
 | `medilink.appointments.time-zone` | `APPOINTMENTS_TIME_ZONE` | `Africa/Tunis` (slot times are local wall-clock times) |
 | `medilink.security.enabled` | `SECURITY_ENABLED` | `true` (`false` also turns the ownership rule off) |
@@ -97,10 +98,28 @@ When the donation can't be recorded, `donation` is `{"recorded":false,"reason":"
 | Case | `reason` |
 | --- | --- |
 | Donation answers 409 (donor gave less than 56 days ago) or another 4xx | Donation's ProblemDetail `detail`, e.g. `Donor 6 is not eligible until 2026-12-29` |
-| Donation down (5xx, timeout, connection refused, circuit open) | `Donation service unavailable` |
+| Donation down or too slow (5xx, timeout, connection refused, circuit open) and the history check shows no donation for this appointment | `Donation service unavailable` |
+| Donation down or too slow, and the history check fails too | `Donation service unavailable, the donation may still have been recorded; check the donor's history` |
 | User down while reading the blood group | `User service unavailable: blood group of donor 5 unknown` (Donation is not called) |
 | User answers 404 for the donor | `Donor 5 not found in the user service` |
 | The donor has no blood group | `Donor 5 has no blood group` |
+
+**Slow Donation.** Donation saves to Elasticsearch, then calls Stock synchronously, which can take more than 3 s on a cold
+or idle stack. So the Donation client has its own read timeout and its own Resilience4j time limiter (instance
+`DonationClientrecordNewDonation`), both `medilink.clients.donation-timeout` / `DONATION_TIMEOUT` (default **10 s**).
+The other calls (Matching, User, the Donation history lookup) keep the 3 s time limiter.
+
+**Reconciliation.** If the record call still fails with anything but a 4xx (timeout, 5xx, connection error), the donation may have been
+saved anyway. Before answering, Appointment reads the donor's history, Donation `GET /api/donations/donor/{donorId}` (newest first),
+and looks for a donation whose `appointmentId` is this appointment:
+- found → `recorded:true` with its id and `stockUpdated`, plus a note:
+  ```json
+  "donation":{"recorded":true,"donationId":"66ed906c-...","stockUpdated":true,"note":"confirmed after a slow response"}
+  ```
+- not found → `recorded:false`, `Donation service unavailable` (it really wasn't recorded);
+- the lookup fails as well → `recorded:false`, `Donation service unavailable, the donation may still have been recorded; check the donor's history`.
+
+A 4xx (e.g. 409 not eligible) is a definite answer and is not reconciled.
 
 Since the appointment is already COMPLETED, a donation that wasn't recorded is not retried by Appointment: the hospital records it
 with Donation `POST /api/donations` directly (with `appointmentId`) once the cause is fixed. `stockUpdated:false` only means
@@ -157,24 +176,30 @@ public interface UserClient {
 }
 
 @FeignClient(name = "donation-service", url = "${medilink.clients.donation-service-url:}",
-        fallbackFactory = DonationClientFallbackFactory.class)
+        configuration = DonationFeignConfig.class, fallbackFactory = DonationClientFallbackFactory.class)
 public interface DonationClient {
-    @PostMapping("/api/donations")      DonationDto record(@RequestBody NewDonation donation);
+    @PostMapping("/api/donations")                DonationDto record(@RequestBody NewDonation donation);
+    @GetMapping("/api/donations/donor/{donorId}") List<DonationDto> byDonor(@PathVariable Long donorId); // reconciliation
 }
 ```
-- Same timeouts, circuit breaker and token relay as Matching. A 4xx answer (404 unknown profile, 409 donor not eligible)
+- Same circuit breaker and token relay as Matching. A 4xx answer (404 unknown profile, 409 donor not eligible)
   reaches the fallback but does not count towards opening the circuit.
+- Timeouts: User like Matching (connect 2 s, read 3 s, 3 s time limiter). Donation client: read timeout
+  `medilink.clients.donation-timeout` (10 s); time limiter 10 s for `record`, the 3 s default for the history call. The read timeout comes from a `FeignBuilderCustomizer`
+  in `DonationFeignConfig` (Donation client only, applied after the `client.config.default` properties); the time limiter from
+  a specific Resilience4j configuration of the instance `DonationClientrecordNewDonation` in `FeignConfig`.
 - `UserClientFallbackFactory`: 404 → `UserNotFoundException` (no profile: 403 for the ownership rule), anything else →
   `UserServiceUnavailableException` (503 for the ownership rule, `recorded:false` on complete).
 - `DonationClientFallbackFactory`: 4xx → `DonationRejectedException` carrying Donation's `detail`, anything else →
-  `DonationUnavailableException`. Both become `recorded:false` on complete.
+  `DonationUnavailableException` (which triggers the reconciliation). The history call throws `DonationUnavailableException` on any failure.
 
 ## Tests (`.\mvnw.cmd verify`)
 - `AppointmentServiceTest`: every booking rule (future, boundary, hours, capacity, duplicate, not notified, Matching down), every status transition, slots,
   and where the ownership check happens (book and the donor list check the given id before anything else, cancel checks the appointment's donor).
 - `OwnershipGuardTest`: own id, other id, no profile, User down, admin/hospital/pharmacy bypass, security off, cache per `sub` and its 5-minute expiry.
 - `AppointmentCompletionServiceTest`: no body / `recordDonation:false` → no remote call; recorded; quantity default; Donation 409 → reason;
-  Donation down; User down / 404 / no blood group; a non-BOOKED appointment calls nobody.
+  Donation down; reconciliation (found → `recorded:true` + note, not found, lookup failed → "may still have been recorded", 409 not reconciled);
+  User down / 404 / no blood group; a non-BOOKED appointment calls nobody.
 - `AppointmentControllerTest` (`@WebMvcTest`): 401 without token and 403 per role on each endpoint, error mapping, ownership 403/503 ProblemDetails,
   complete response shapes (no body = old shape, `donation` object), quantity validation.
 - `AppointmentRepositoryTest` (`@DataJpaTest`, H2 MySQL mode).
@@ -182,8 +207,13 @@ public interface DonationClient {
 - `OwnershipAndCompletionIntegrationTest` (`@SpringBootTest`, security on with a stub `JwtDecoder`, WireMock as User, Donation and Matching):
   donor books / lists / cancels for himself → OK (token relayed to `/me`, cached), for another donor → 403, no profile → 403,
   User 500 or connection reset → 503, admin and hospital bypass; complete with `recordDonation` → donation recorded (exact body, token relayed),
-  Donation 409 → `recorded:false` with Donation's detail, Donation 500 / connection reset → `recorded:false` and still COMPLETED,
+  Donation 409 → `recorded:false` with Donation's detail, Donation 500 + empty history → `recorded:false` "Donation service unavailable",
+  connection reset on both calls → `recorded:false` "may still have been recorded", the appointment still COMPLETED,
+  Donation answering after 4 s → `recorded:true` (within the 10 s Donation limit, beyond the 3 s default),
   User down → `recorded:false` without calling Donation, no body → no remote call, completing twice → 409 without remote call.
+- `DonationTimeoutIntegrationTest` (`@SpringBootTest`, `donation-timeout=1s`, WireMock delay 2.5 s, i.e. beyond the Donation limit but
+  below the 3 s default, which proves the specific time limiter): history holds the donation → `recorded:true` with the note;
+  history 500 → `recorded:false` "may still have been recorded".
 
 ## Integration snippets
 
@@ -212,6 +242,7 @@ public interface DonationClient {
       # MATCHING_SERVICE_URL: http://matching-service:8086
       # USER_SERVICE_URL: http://user-service:8081
       # DONATION_SERVICE_URL: http://donation-service:8085
+      # DONATION_TIMEOUT: 10s   # read timeout + time limiter of POST /api/donations
       # OWNERSHIP_CACHE_TTL: 5m
     depends_on:
       mysql-appointment: { condition: service_healthy }

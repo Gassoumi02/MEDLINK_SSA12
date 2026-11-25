@@ -9,10 +9,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.openfeign.FallbackFactory;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 /**
- * Donation answered 4xx (409 "Donor 6 is not eligible until ...", 400 invalid data)
+ * record: Donation answered 4xx (409 "Donor 6 is not eligible until ...", 400 invalid data)
  * → {@link DonationRejectedException} carrying the "detail" of Donation's ProblemDetail.
- * Donation down, too slow, 5xx or circuit open → {@link DonationUnavailableException}.
+ * Donation down, too slow, 5xx or circuit open → {@link DonationUnavailableException}
+ * (if it was only slow, the donation may still have been recorded).
+ * byDonor: any failure → {@link DonationUnavailableException}.
  */
 @Slf4j
 @Component
@@ -22,16 +26,25 @@ public class DonationClientFallbackFactory implements FallbackFactory<DonationCl
 
     @Override
     public DonationClient create(Throwable cause) {
-        return donation -> {
-            if (cause instanceof FeignException fe && fe.status() >= 400 && fe.status() < 500) {
-                String reason = detail(fe);
-                log.info("Donation refused for donor {} / appointment {}: {}", donation.donorId(),
-                        donation.appointmentId(), reason);
-                throw new DonationRejectedException(reason);
+        return new DonationClient() {
+            @Override
+            public DonationDto record(NewDonation donation) {
+                if (cause instanceof FeignException fe && fe.status() >= 400 && fe.status() < 500) {
+                    String reason = detail(fe);
+                    log.info("Donation refused for donor {} / appointment {}: {}", donation.donorId(),
+                            donation.appointmentId(), reason);
+                    throw new DonationRejectedException(reason);
+                }
+                log.warn("Donation service unavailable (donor {} / appointment {}): {}", donation.donorId(),
+                        donation.appointmentId(), cause.toString());
+                throw new DonationUnavailableException();
             }
-            log.warn("Donation service unavailable (donor {} / appointment {}): {}", donation.donorId(),
-                    donation.appointmentId(), cause.toString());
-            throw new DonationUnavailableException();
+
+            @Override
+            public List<DonationDto> byDonor(Long donorId) {
+                log.warn("Donation service unavailable (history of donor {}): {}", donorId, cause.toString());
+                throw new DonationUnavailableException();
+            }
         };
     }
 

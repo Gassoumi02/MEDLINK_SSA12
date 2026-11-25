@@ -249,19 +249,45 @@ class OwnershipAndCompletionIntegrationTest {
         Appointment a = save(5L);
         stubUser(5, "O-");
         remote.stubFor(donationPost().willReturn(serverError()));
+        // reconciliation: the donor's history doesn't hold this appointment → surely not recorded
+        remote.stubFor(getUrl("/api/donations/donor/5").willReturn(okJson("[]")));
         mvc.perform(complete(a, "{\"recordDonation\":true}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("COMPLETED"))
                 .andExpect(jsonPath("$.donation.recorded").value(false))
                 .andExpect(jsonPath("$.donation.reason").value("Donation service unavailable"));
+        remote.verify(1, getRequestedFor(urlEqualTo("/api/donations/donor/5"))
+                .withHeader("Authorization", equalTo(HOSPITAL)));
         assertCompleted(a);
 
         Appointment b = save(5L);
         remote.stubFor(donationPost().willReturn(aResponse().withFault(Fault.CONNECTION_RESET_BY_PEER)));
+        remote.stubFor(getUrl("/api/donations/donor/5").willReturn(
+                aResponse().withFault(Fault.CONNECTION_RESET_BY_PEER)));
         mvc.perform(complete(b, "{\"recordDonation\":true}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.donation.reason").value("Donation service unavailable"));
+                .andExpect(jsonPath("$.donation.recorded").value(false))
+                .andExpect(jsonPath("$.donation.reason").value("Donation service unavailable, the donation may "
+                        + "still have been recorded; check the donor's history"));
         assertCompleted(b);
+    }
+
+    @Test
+    void slowDonationWithinTheDonationTimeoutIsRecorded() throws Exception {
+        // 4 s: beyond the 3 s default of the other clients, within the 10 s Donation read timeout and time limiter
+        Appointment a = save(5L);
+        stubUser(5, "O-");
+        remote.stubFor(donationPost().willReturn(aResponse().withStatus(201).withFixedDelay(4000)
+                .withHeader("Content-Type", "application/json")
+                .withBody("{\"id\":\"don-slow\",\"donorId\":5,\"appointmentId\":" + a.getId()
+                        + ",\"stockUpdated\":true}")));
+        mvc.perform(complete(a, "{\"recordDonation\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.donation.recorded").value(true))
+                .andExpect(jsonPath("$.donation.donationId").value("don-slow"))
+                .andExpect(jsonPath("$.donation.note").doesNotExist());
+        remote.verify(0, getRequestedFor(urlPathMatching("/api/donations/donor/.*")));
+        assertCompleted(a);
     }
 
     @Test

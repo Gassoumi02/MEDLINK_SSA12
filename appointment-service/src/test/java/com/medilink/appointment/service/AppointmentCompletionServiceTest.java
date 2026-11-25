@@ -23,6 +23,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -110,6 +111,51 @@ class AppointmentCompletionServiceTest {
         CompletionResponse res = completion.complete(7L, new CompleteRequest(true, 1));
         assertThat(res.getDonation().recorded()).isFalse();
         assertThat(res.getDonation().reason()).isEqualTo("Donation service unavailable");
+    }
+
+    @Test
+    void slowRecordFoundInTheHistoryIsConfirmed() {
+        when(users.byId(5L)).thenReturn(new UserDto(5L, "donor", "DONOR", "O-"));
+        when(donations.record(any())).thenThrow(new DonationUnavailableException());
+        when(donations.byDonor(5L)).thenReturn(List.of(
+                new DonationDto("other", 5L, 3L, true),
+                new DonationDto("don-7", 5L, 7L, false)));
+
+        CompletionResponse res = completion.complete(7L, new CompleteRequest(true, 1));
+
+        assertThat(res.getDonation().recorded()).isTrue();
+        assertThat(res.getDonation().donationId()).isEqualTo("don-7");
+        assertThat(res.getDonation().stockUpdated()).isFalse();
+        assertThat(res.getDonation().note()).isEqualTo("confirmed after a slow response");
+        assertThat(res.getDonation().reason()).isNull();
+    }
+
+    @Test
+    void historyWithoutThisAppointmentGivesRecordedFalse() {
+        when(users.byId(5L)).thenReturn(new UserDto(5L, "donor", "DONOR", "O-"));
+        when(donations.record(any())).thenThrow(new DonationUnavailableException());
+        when(donations.byDonor(5L)).thenReturn(List.of(new DonationDto("other", 5L, 3L, true)));
+        assertThat(completion.complete(7L, new CompleteRequest(true, 1)).getDonation().reason())
+                .isEqualTo("Donation service unavailable");
+    }
+
+    @Test
+    void failedHistoryLookupSaysTheDonationMayExist() {
+        when(users.byId(5L)).thenReturn(new UserDto(5L, "donor", "DONOR", "O-"));
+        when(donations.record(any())).thenThrow(new DonationUnavailableException());
+        when(donations.byDonor(5L)).thenThrow(new DonationUnavailableException());
+        CompletionResponse res = completion.complete(7L, new CompleteRequest(true, 1));
+        assertThat(res.getDonation().recorded()).isFalse();
+        assertThat(res.getDonation().reason()).isEqualTo("Donation service unavailable, the donation may still "
+                + "have been recorded; check the donor's history");
+    }
+
+    @Test
+    void rejectedDonationIsNotReconciled() {
+        when(users.byId(5L)).thenReturn(new UserDto(5L, "donor", "DONOR", "O-"));
+        when(donations.record(any())).thenThrow(new DonationRejectedException("Donor 5 is not eligible until 2026-12-29"));
+        completion.complete(7L, new CompleteRequest(true, 1));
+        verify(donations, never()).byDonor(any());
     }
 
     @Test
