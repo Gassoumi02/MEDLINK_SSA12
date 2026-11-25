@@ -3,6 +3,18 @@
   "displayName": "MediLink",
   "enabled": true,
   "accessTokenLifespan": 1800,
+  "registrationAllowed": true,
+  "rememberMe": true,
+  "loginWithEmailAllowed": true,
+  "defaultRole": {
+    "name": "default-roles-medilink",
+    "description": "Given to self-registered users: they start as donors",
+    "composite": true,
+    "composites": {
+      "realm": ["offline_access", "uma_authorization", "donor"],
+      "client": { "account": ["view-profile", "manage-account"] }
+    }
+  },
   "roles": {
     "realm": [
       { "name": "donor", "description": "Blood donor" },
