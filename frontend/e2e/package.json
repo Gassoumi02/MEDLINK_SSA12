@@ -1,0 +1,21 @@
+{
+  "name": "medilink-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Playwright end-to-end tests against the running MediLink stack (http://localhost:3000)",
+  "scripts": {
+    "test": "playwright test",
+    "test:core": "playwright test --project=chromium --grep-invert @resilience",
+    "test:resilience": "playwright test resilience.spec.ts --project=resilience",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.0",
+    "@playwright/test": "1.49.1",
+    "@types/node": "^22.10.0",
+    "typescript": "5.7.2"
+  },
+  "overrides": {
+    "playwright-core": "1.49.1"
+  }
+}
