@@ -18,6 +18,7 @@ import {
   startOfWeek,
 } from 'date-fns';
 import { cn } from './cn';
+import { FieldError } from './TextField';
 import { spring } from './motion';
 import { Sheet, useDialogFocus } from './Sheet';
 import { useIsWide } from './useMediaQuery';
@@ -256,9 +257,7 @@ export function DateField({ label, value, onChange, min, max, placeholder = 'Cho
         )}
       </div>
       {error ? (
-        <p id={`${fid}-error`} className="px-1 text-footnote text-[var(--red-ink)]">
-          {error}
-        </p>
+        <FieldError id={`${fid}-error`}>{error}</FieldError>
       ) : hint ? (
         <p id={`${fid}-hint`} className="px-1 text-footnote text-label-2">
           {hint}

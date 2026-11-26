@@ -8,12 +8,15 @@ import { itemVariants, listVariants } from './motion';
 /** iOS settings-style inset grouped list. Rows are separated by hairlines inset past the icon. */
 export function GroupedList({
   header,
+  action,
   footer,
   children,
   className,
   animate = false,
 }: {
   header?: ReactNode;
+  /** A small button at the right of the header (e.g. "Edit"). */
+  action?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -23,7 +26,12 @@ export function GroupedList({
   return (
     <section className={cn('mb-7', className)}>
       {/* h2: a grouped list sits directly under the page's h1 (no skipped heading level). */}
-      {header && <h2 className="mb-1.5 px-4 text-footnote font-medium text-label-2">{header}</h2>}
+      {(header || action) && (
+        <div className="mb-1.5 flex min-h-[22px] items-end justify-between gap-3 px-4">
+          {header && <h2 className="text-footnote font-medium text-label-2">{header}</h2>}
+          {action}
+        </div>
+      )}
       {/* Always drive the rows to "animate": without it they inherit the label of whatever motion parent
           is mounted above (e.g. Page) and can stay stuck at their hidden "initial" values. Only `animate`
           lists stagger in; the others start fully visible. */}

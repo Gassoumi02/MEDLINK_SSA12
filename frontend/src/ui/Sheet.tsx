@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, type PanInfo } from 'framer-motion';
+import { AnimatePresence, motion, type MotionStyle, type PanInfo } from 'framer-motion';
 import { X } from 'lucide-react';
 import { cn } from './cn';
 import { spring } from './motion';
@@ -71,10 +71,12 @@ export interface SheetProps {
   dismissible?: boolean;
   /** Keep the title for screen readers only (e.g. a success state with its own heading). */
   hideTitle?: boolean;
+  /** Grouped form: the sheet takes the grouped background and FormSection cells sit on it. */
+  grouped?: boolean;
 }
 
 /** Bottom sheet on phones (drag down to dismiss), centred modal from 640 px. */
-export function Sheet({ open, onClose, title, description, children, footer, size = 'md', dismissible = true, hideTitle }: SheetProps) {
+export function Sheet({ open, onClose, title, description, children, footer, size = 'md', dismissible = true, hideTitle, grouped }: SheetProps) {
   const wide = useIsWide();
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -114,6 +116,7 @@ export function Sheet({ open, onClose, title, description, children, footer, siz
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.6 }}
             onDragEnd={onDragEnd}
+            style={grouped ? ({ background: 'var(--form-grouped)', '--section-cell': 'var(--form-cell)' } as MotionStyle) : undefined}
             className={cn(
               'relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-sheet bg-surface shadow-float',
               'sm:rounded-sheet',
@@ -140,7 +143,7 @@ export function Sheet({ open, onClose, title, description, children, footer, siz
               )}
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 pt-2 sm:px-6">{children}</div>
-            {footer && <div className="shrink-0 px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-1 sm:px-6 sm:pb-6">{footer}</div>}
+            {footer && <div className={cn("shrink-0 px-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:px-6 sm:pb-6", grouped ? "pt-3 hairline-t" : "pt-1")}>{footer}</div>}
           </motion.div>
         </div>
       )}

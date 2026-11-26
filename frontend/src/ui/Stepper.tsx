@@ -33,14 +33,16 @@ export function Stepper({
           <Plus size={16} strokeWidth={2.5} />
         </button>
       </div>
-      <span className="tabular relative inline-flex min-w-[2.5ch] overflow-hidden text-title" aria-live="polite">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span key={value} initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -12, opacity: 0 }} transition={{ duration: 0.16 }}>
-            {value}
-          </motion.span>
-        </AnimatePresence>
+      <span className="inline-flex items-baseline gap-1.5">
+        <span className="tabular relative inline-flex min-w-[1.2ch] justify-end overflow-hidden text-title" aria-live="polite">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span key={value} initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -12, opacity: 0 }} transition={{ duration: 0.16 }}>
+              {value}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+        {unit && <span className="text-body text-label-2">{unit}</span>}
       </span>
-      {unit && <span className="text-body text-label-2">{unit}</span>}
     </div>
   );
 }

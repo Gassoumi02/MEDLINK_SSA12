@@ -15,6 +15,11 @@ export interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'>
   trailingIcon?: ReactNode;
   loading?: boolean;
   fullWidth?: boolean;
+  /**
+   * Looks disabled and says so to assistive tech (aria-disabled) but stays focusable and clickable, so a
+   * click can explain what is missing. Pair it with a visible reason (see SubmitBar).
+   */
+  softDisabled?: boolean;
   children?: ReactNode;
 }
 
@@ -30,7 +35,7 @@ const toneVar = { blue: 'var(--blue)', pink: 'var(--pink)', green: 'var(--green)
 const inkVar = { blue: 'var(--blue-ink)', pink: 'var(--pink-ink)', green: 'var(--green-ink)', red: 'var(--red-ink)' } as const;
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'filled', size = 'md', tone = 'blue', icon, trailingIcon, loading, fullWidth, className, disabled, children, style, type = 'button', ...rest },
+  { variant = 'filled', size = 'md', tone = 'blue', icon, trailingIcon, loading, fullWidth, softDisabled, className, disabled, children, style, type = 'button', ...rest },
   ref,
 ) {
   const c = variant === 'destructive' ? 'red' : tone;
@@ -50,13 +55,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <motion.button
       ref={ref}
       type={type}
-      whileTap={isDisabled ? undefined : press}
+      whileTap={isDisabled || softDisabled ? undefined : press}
       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
       disabled={isDisabled}
       aria-busy={loading || undefined}
+      aria-disabled={softDisabled && !isDisabled ? true : undefined}
       className={cn(
         'relative inline-flex select-none items-center justify-center whitespace-nowrap transition-[filter,opacity] duration-150',
-        'hover:brightness-[1.06] active:brightness-95 disabled:cursor-not-allowed disabled:opacity-40',
+        'hover:brightness-[1.06] active:brightness-95 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-40 aria-disabled:hover:brightness-100',
         variant === 'plain' && size !== 'sm' ? 'px-2' : '',
         sizes[size],
         fullWidth && 'w-full',
