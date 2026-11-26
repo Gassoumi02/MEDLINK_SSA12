@@ -45,9 +45,14 @@ services:
       KC_HOSTNAME: http://localhost:8180
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       KC_HEALTH_ENABLED: "true"
+      # Dev: theme edits in ./keycloak/themes show up on reload, no restart needed.
+      KC_SPI_THEME_CACHE_THEMES: "false"
+      KC_SPI_THEME_CACHE_TEMPLATES: "false"
+      KC_SPI_THEME_STATIC_MAX_AGE: "-1"
     ports: ["8180:8080"]
     volumes:
       - ./keycloak/medilink-realm.json:/opt/keycloak/data/import/medilink-realm.json:ro
+      - ./keycloak/themes:/opt/keycloak/themes:ro   # custom login theme `medilink`
     healthcheck:
       # The Keycloak image has no curl/wget: plain HTTP over bash /dev/tcp to the management port.
       test:
