@@ -5,6 +5,8 @@
   "accessTokenLifespan": 1800,
   "registrationAllowed": true,
   "rememberMe": true,
+  "resetPasswordAllowed": true,
+  "loginTheme": "medilink",
   "loginWithEmailAllowed": true,
   "defaultRole": {
     "name": "default-roles-medilink",
@@ -20,7 +22,18 @@
       { "name": "donor", "description": "Blood donor" },
       { "name": "hospital", "description": "Hospital staff" },
       { "name": "pharmacy", "description": "Pharmacy staff" },
-      { "name": "admin", "description": "MediLink administrator" }
+      { "name": "admin", "description": "MediLink administrator" },
+      { "name": "offline_access", "description": "${role_offline-access}" },
+      { "name": "uma_authorization", "description": "${role_uma_authorization}" },
+      {
+        "name": "default-roles-medilink",
+        "description": "Given to self-registered users: they start as donors",
+        "composite": true,
+        "composites": {
+          "realm": ["offline_access", "uma_authorization", "donor"],
+          "client": { "account": ["view-profile", "manage-account"] }
+        }
+      }
     ]
   },
   "clients": [
