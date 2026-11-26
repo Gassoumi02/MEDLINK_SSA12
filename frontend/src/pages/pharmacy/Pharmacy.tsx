@@ -86,7 +86,7 @@ export function PharmacySurplus() {
     <Page title="Declare surplus">
       <LargeTitle title="Declare surplus" subtitle="Offer what you won’t use, so another site can take it." />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 gap-y-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="min-w-0 rounded-[22px] bg-surface p-5 sm:p-6">
+        <div className="min-w-0">
           <SurplusForm siteId={me.id} siteName={me.siteName} />
         </div>
         <section aria-label="Your surplus" className="mt-7 min-w-0 lg:mt-0">

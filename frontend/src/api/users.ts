@@ -71,6 +71,17 @@ export function useCreateUser() {
   });
 }
 
+/** PUT /api/users/{id}: full update (owner or admin). Send every field, the server replaces them all. */
+export function useUpdateUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: UserInput & { id: number }) => usersApi.update(id, body),
+    onSuccess: (user) => {
+      qc.setQueryData(qk.me, user);
+    },
+  });
+}
+
 export function useUpdateLocation() {
   const qc = useQueryClient();
   return useMutation({

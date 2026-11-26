@@ -41,6 +41,9 @@
   --material: color-mix(in srgb, var(--surface) 72%, transparent);
   --scrim: rgba(0, 0, 0, 0.32);
   --seg-thumb: #ffffff;
+  /* Grouped forms: page sections sit on --bg with --surface cells; sheets use these two instead. */
+  --form-grouped: #f2f2f7;
+  --form-cell: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -75,6 +78,8 @@
     --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.4), 0 24px 64px rgba(0, 0, 0, 0.6);
     --scrim: rgba(0, 0, 0, 0.56);
   --seg-thumb: #636366;
+  --form-grouped: #1c1c1e;
+  --form-cell: #2c2c2e;
   }
 }
 
@@ -109,6 +114,8 @@
   --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.4), 0 24px 64px rgba(0, 0, 0, 0.6);
   --scrim: rgba(0, 0, 0, 0.56);
   --seg-thumb: #636366;
+  --form-grouped: #1c1c1e;
+  --form-cell: #2c2c2e;
 }
 
 /* Derived tints (re-evaluated per theme because they reference the tokens) */
@@ -166,6 +173,17 @@
   }
   button {
     -webkit-tap-highlight-color: transparent;
+  }
+  /* Focusing a field (e.g. the first invalid one) keeps it clear of the sticky top bar and the phone tab bar. */
+  input,
+  textarea,
+  select,
+  button {
+    scroll-margin-block: 104px;
+  }
+  /* Suggestion lists (datalist) open while typing; the browser arrow would sit on top of the success tick. */
+  input[list]::-webkit-calendar-picker-indicator {
+    display: none !important;
   }
 }
 

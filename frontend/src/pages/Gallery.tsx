@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { Suspense, lazy, useState, type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { Bell, CalendarDays, Droplets, House, Inbox, Package, Settings, UserRound } from 'lucide-react';
 import type { BloodGroup, Slot } from '@/api/types';
@@ -17,6 +17,11 @@ import {
   DateStrip,
   EmptyState,
   ErrorState,
+  FieldRow,
+  FormSection,
+  SubmitBar,
+  TextArea,
+  useField,
   GroupedList,
   LargeTitle,
   ListRow,
@@ -39,6 +44,9 @@ import {
   toast,
 } from '@/ui';
 import { EligibilityCard } from './donor/EligibilityCard';
+import { PHONE_EXAMPLE, personName, tunisianPhone } from '@/lib/validation';
+
+const AppPreview = lazy(() => import('./AppPreview'));
 
 const day = nextDays(1)[0]!;
 const slots: Slot[] = ['08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '13:00', '13:30', '14:00', '15:30'].map((t, i) => ({
@@ -66,6 +74,12 @@ function Showcase() {
   const [group, setGroup] = useState<BloodGroup>('O-');
   const [record, setRecord] = useState(true);
   const [date, setDate] = useState('');
+  const [need, setNeed] = useState<BloodGroup>();
+  const [name, setName] = useState('Amira');
+  const [phone, setPhone] = useState('+216 20 12');
+  const [notes, setNotes] = useState('Bloc opératoire, 2e étage');
+  const nameField = useField(name, personName('first name'));
+  const phoneField = useField(phone, tunisianPhone);
   const days = nextDays(7);
   return (
     <div>
@@ -132,6 +146,47 @@ function Showcase() {
           <ListRow icon={<CalendarDays size={17} />} iconBg="var(--blue)" title="Appointments" subtitle="Next on Thursday" onClick={() => toast.info('Row tapped')} />
           <ListRow icon={<Settings size={17} />} iconBg="var(--label-3)" title="Read-only" detail={<Badge group="O-" size="sm" />} />
         </GroupedList>
+      </Section>
+
+      <Section title="Forms">
+        <div className="max-w-[520px]">
+          <FormSection title="Text fields" footer="Errors appear when you leave a field, then follow each keystroke while you correct it.">
+            <FieldRow>
+              <div className="grid gap-4">
+                <TextField label="First name" value={name} onChange={(e) => setName(e.target.value)} hint="As on your ID card." {...nameField.props} valid />
+                <TextField label="Phone (optional)" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={PHONE_EXAMPLE} {...phoneField.props} error={phoneField.message} />
+                <TextField label="Email" value="amira.trabelsi@example.com" readOnly hint="From your sign-in account" />
+                <TextArea label="Notes (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} showCount hint="Donors see these notes in their alert." />
+              </div>
+            </FieldRow>
+          </FormSection>
+          <FormSection title="Field rows" footer="Recording adds the units to your blood stock.">
+            <FieldRow label="Quantity" hint="1 unit is one bag of about 450 ml.">
+              <Stepper label="Quantity" value={qty} onChange={setQty} unit={qty === 1 ? 'unit' : 'units'} />
+            </FieldRow>
+            <FieldRow>
+              <Switch checked={record} onChange={setRecord} label="Record donation" hint="The units go into your blood stock." />
+            </FieldRow>
+          </FormSection>
+          <FormSection title="Blood type: donor">
+            <FieldRow>
+              <BloodGroupPicker value={group} onChange={setGroup} />
+            </FieldRow>
+          </FormSection>
+          <FormSection title="Blood group: new need">
+            <FieldRow>
+              <BloodGroupPicker size="md" ariaLabel="Blood group" compatibility="need" value={need} onChange={setNeed} />
+            </FieldRow>
+          </FormSection>
+          <div className="grid gap-6">
+            <SubmitBar tone="pink" reason={need ? undefined : 'Choose a blood group to publish.'} summary={need ? `Publish need: 2 units of ${need.replace('-', '−')}, critical, as soon as possible` : undefined} onClick={() => toast.success('Need published')}>
+              Publish need
+            </SubmitBar>
+            <SubmitBar reason="Change a detail to save." hardDisabled>
+              Save changes
+            </SubmitBar>
+          </div>
+        </div>
       </Section>
 
       <Section title="Controls">
@@ -253,6 +308,13 @@ function Showcase() {
 
 /** /__gallery (dev only): every shared component, side by side in light and dark. */
 export default function Gallery() {
+  if (window.location.pathname.startsWith('/__gallery/app')) {
+    return (
+      <Suspense fallback={null}>
+        <AppPreview />
+      </Suspense>
+    );
+  }
   return (
     <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <div className="grid min-h-dvh xl:grid-cols-2">
