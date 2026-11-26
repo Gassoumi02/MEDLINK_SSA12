@@ -5,7 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/test/server';
 import { renderApp } from '@/test/render';
 import { addDays, format } from 'date-fns';
-import { API, alert, appointment, hospitalUser, notEligible, slotsFor, tomorrow } from '@/test/fixtures';
+import { API, alert, appointment, donor, hospitalUser, notEligible, slotsFor, tomorrow } from '@/test/fixtures';
 
 describe('Donor home', () => {
   it('renders the alerts with hospital, blood group, urgency, distance and unread state', async () => {
@@ -254,7 +254,7 @@ describe('Profile', () => {
 });
 
 describe('First-login onboarding', () => {
-  it('runs the 3 steps and posts the DONOR profile', async () => {
+  it('runs the 3 steps, reviews them and posts the DONOR profile', async () => {
     let posted: Record<string, unknown> | undefined;
     server.use(
       http.get(`${API}/api/users/me`, () =>
@@ -288,6 +288,9 @@ describe('First-login onboarding', () => {
 
     expect(await screen.findByRole('heading', { name: 'Where do you live?' })).toBeInTheDocument();
     await user.type(screen.getByLabelText('City (optional)'), 'Ariana');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+    expect(await screen.findByRole('heading', { name: 'Check your details' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Create my profile' }));
 
     await waitFor(() =>
@@ -303,7 +306,9 @@ describe('First-login onboarding', () => {
         city: 'Ariana',
       }),
     );
-    // Then the home opens with the new profile.
+    // A success state says what happens next, then the home opens with the new profile.
+    expect(await screen.findByRole('heading', { name: 'You’re on the donor list, New' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Go to my home' }));
     expect(await screen.findByRole('heading', { name: /, New$/ })).toBeInTheDocument();
   });
 });
@@ -319,5 +324,143 @@ describe('Role routing', () => {
     const { router } = renderApp('/', { roles: ['hospital'] });
     await waitFor(() => expect(router.state.location.pathname).toBe('/hospital'));
     expect(await screen.findByRole('heading', { name: 'Today', level: 1 })).toBeInTheDocument();
+  });
+});
+
+describe('Onboarding validation and review', () => {
+  const newDonor = () => {
+    const calls: { posted?: Record<string, unknown> } = {};
+    server.use(
+      http.get(`${API}/api/users/me`, () => HttpResponse.json({ title: 'Not found', status: 404, detail: 'No profile for this user' }, { status: 404 })),
+      http.post(`${API}/api/users`, async ({ request }) => {
+        calls.posted = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({ id: 16, keycloakId: 'newdonor', ...calls.posted, address: null, siteName: null, active: true, createdAt: '', updatedAt: '' }, { status: 201 });
+      }),
+    );
+    renderApp('/donor', { profile: { sub: 'newdonor', username: 'newdonor', givenName: 'New', familyName: 'Donor', email: 'new.donor@example.com' } });
+    return calls;
+  };
+
+  it('validates the phone on blur, live while correcting, and explains the blocked Continue', async () => {
+    newDonor();
+    const user = userEvent.setup();
+    const phone = await screen.findByLabelText('Phone (optional)');
+    await user.type(phone, '+216 22 33');
+    // Not yet: errors wait until the field is left.
+    expect(phone).not.toHaveAttribute('aria-invalid');
+    await user.tab();
+    expect(phone).toHaveAttribute('aria-invalid', 'true');
+    expect(phone).toHaveAccessibleDescription('Enter a phone number like +216 20 123 456');
+    // The primary action says why it can't go on, and stays on the step.
+    const cont = screen.getByRole('button', { name: 'Continue' });
+    expect(cont).toHaveAttribute('aria-disabled', 'true');
+    expect(cont).toHaveAccessibleDescription('Fix the phone number, or leave it empty, to continue.');
+    // Correcting it clears the error at once, and the number is tidied on blur.
+    await user.type(phone, '3 444');
+    expect(phone).not.toHaveAttribute('aria-invalid');
+    await user.clear(phone);
+    await user.type(phone, '0021622333444');
+    await user.tab();
+    expect(phone).toHaveValue('+216 22 333 444');
+    expect(cont).not.toHaveAttribute('aria-disabled');
+
+    // Names: clearing one shows how to fix it.
+    const first = screen.getByLabelText('First name');
+    await user.clear(first);
+    await user.tab();
+    expect(first).toHaveAccessibleDescription('Enter your first name');
+    await user.type(first, 'N1');
+    expect(first).toHaveAccessibleDescription('Use letters only in your first name');
+  });
+
+  it('reviews every detail, lets the donor edit a step, and posts exactly what was reviewed', async () => {
+    const calls = newDonor();
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Phone (optional)'), '22 333 444');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(await screen.findByRole('radio', { name: 'A-' }));
+    // The compatibility chips come from the ABO/Rh table.
+    expect(within(screen.getByRole('list', { name: 'Can give to' })).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['A+', 'A−', 'AB+', 'AB−']);
+    expect(within(screen.getByRole('list', { name: 'Can receive from' })).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['A−', 'O−']);
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await screen.findByRole('heading', { name: 'Where do you live?' });
+    await user.type(screen.getByLabelText('City (optional)'), 'sousse');
+    // A known town offers to move the pin there (the fallback when location can't be shared).
+    await user.click(screen.getByRole('button', { name: 'Move the pin to Sousse' }));
+    expect(screen.getByTestId('pin-position')).toHaveTextContent('35.8256° N, 10.6084° E');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+    expect(await screen.findByRole('heading', { name: 'Check your details' })).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'Step 4 of 4: Review');
+    expect(screen.getByText('New Donor')).toBeInTheDocument();
+    expect(screen.getByText('+216 22 333 444')).toBeInTheDocument();
+    expect(screen.getByLabelText('Blood group A-')).toBeInTheDocument();
+    expect(screen.getByText('A+, A−, AB+ and AB−')).toBeInTheDocument();
+    expect(screen.getByText('35.8256° N, 10.6084° E')).toBeInTheDocument();
+    expect(screen.getByTestId('submit-summary')).toHaveTextContent('Creates your A− donor profile in sousse.');
+
+    // Edit jumps back to the step, and Continue brings the donor back through.
+    await user.click(screen.getByRole('button', { name: 'Edit blood type' }));
+    await user.click(await screen.findByRole('radio', { name: 'O-' }));
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await screen.findByRole('heading', { name: 'Where do you live?' });
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await screen.findByRole('heading', { name: 'Check your details' });
+    await user.click(screen.getByRole('button', { name: 'Create my profile' }));
+
+    await waitFor(() =>
+      expect(calls.posted).toEqual({
+        firstName: 'New',
+        lastName: 'Donor',
+        email: 'new.donor@example.com',
+        phone: '+216 22 333 444',
+        role: 'DONOR',
+        bloodGroup: 'O-',
+        latitude: 35.8256,
+        longitude: 10.6084,
+        city: 'sousse',
+      }),
+    );
+    expect(await screen.findByTestId('onboarding-success')).toHaveTextContent('Your O− donor profile is ready.');
+    expect(screen.getByRole('heading', { name: 'What happens next' })).toBeInTheDocument();
+  });
+});
+
+describe('Profile edit', () => {
+  it('edits name, phone and city inline and PUTs the full profile', async () => {
+    let put: Record<string, unknown> | undefined;
+    server.use(
+      http.put(`${API}/api/users/5`, async ({ request }) => {
+        put = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({ ...donor, ...put });
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp('/donor/profile');
+    await user.click(await screen.findByRole('button', { name: 'Edit personal information' }));
+    const form = screen.getByTestId('personal-form');
+    const save = within(form).getByRole('button', { name: 'Save changes' });
+    // Nothing changed yet: disabled, with the reason.
+    expect(save).toBeDisabled();
+    expect(save).toHaveAccessibleDescription('Change a detail to save.');
+
+    const phone = within(form).getByLabelText('Phone (optional)');
+    await user.clear(phone);
+    await user.type(phone, '1234');
+    await user.tab();
+    expect(phone).toHaveAccessibleDescription('Enter a phone number like +216 20 123 456');
+    expect(save).toHaveAccessibleDescription('Fix the highlighted details to save.');
+    await user.clear(phone);
+    await user.type(phone, '98 765 432');
+    const city = within(form).getByLabelText('City (optional)');
+    await user.clear(city);
+    await user.type(city, 'La Marsa');
+    await user.click(save);
+
+    await waitFor(() =>
+      expect(put).toMatchObject({ firstName: 'Amira', lastName: 'Trabelsi', phone: '+216 98 765 432', city: 'La Marsa', role: 'DONOR', bloodGroup: 'O-', email: 'amira.trabelsi@example.com' }),
+    );
+    expect(await screen.findByText('Details saved')).toBeInTheDocument();
+    expect(screen.queryByTestId('personal-form')).not.toBeInTheDocument();
   });
 });
