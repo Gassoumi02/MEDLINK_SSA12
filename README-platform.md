@@ -7,6 +7,7 @@ CI and the demo script. The project overview is in [README.md](README.md).
 |---|---|
 | Service registry (port 8761) | [`eureka-server/`](eureka-server/README.md) |
 | Keycloak realm `medilink` (roles, test users, clients) | [`keycloak/`](keycloak/README.md) |
+| Login theme `medilink` (sign in, create account, password reset) | [`keycloak/themes/medilink/login/`](keycloak/README.md#login-theme-medilink) |
 | Whole stack | `docker-compose.yml` (monorepo layout) + `docker-compose.local.yml` (sibling `medlink-*` folders) |
 | CI | `.github/workflows/ci.yml` |
 | Scripts | `scripts/up.sh`, `scripts/status.sh`, `scripts/demo.sh` |
@@ -18,7 +19,7 @@ CI and the demo script. The project overview is in [README.md](README.md).
 | `frontend` (React, nginx) | **3000** | api-gateway, keycloak (started) |
 | `api-gateway` | **8080** | eureka-server (healthy), keycloak (started) |
 | `eureka-server` | 8761 | |
-| `keycloak` (26.0.7, imports `./keycloak`) | 8180 | |
+| `keycloak` (26.0.7, imports `./keycloak`, mounts `./keycloak/themes`, theme cache off) | 8180 | |
 | `user-service` + `postgres-user` | 8081 | its database (healthy), eureka-server (healthy), keycloak |
 | `request-service` + `mongo-request` | 8082 | same |
 | `appointment-service` + `mysql-appointment` | 8083 | same |

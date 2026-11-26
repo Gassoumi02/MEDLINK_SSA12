@@ -2,7 +2,8 @@
 
 `medilink-realm.json` is the official realm. Keycloak 26 imports it at start-up
 (`start-dev --import-realm`, file mounted in `/opt/keycloak/data/import/`). It is imported only when the realm doesn't exist yet,
-so after editing it, recreate the container (`docker compose up -d --force-recreate keycloak`; there is no Keycloak volume).
+so after editing it, recreate the container (`docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --no-deps --force-recreate keycloak`; there is no Keycloak volume).
+Recreating re-imports the realm: users registered at runtime are lost, while the seeded test users below stay.
 
 - Admin console: http://localhost:8180 (admin / admin, from `KC_BOOTSTRAP_ADMIN_*` in the compose file).
 - Issuer: `http://localhost:8180/realms/medilink`. Compose sets `KC_HOSTNAME=http://localhost:8180`, so tokens carry this issuer even when
@@ -10,6 +11,35 @@ so after editing it, recreate the container (`docker compose up -d --force-recre
 
 ## Roles (realm roles)
 `donor`, `hospital`, `pharmacy`, `admin`. Services map `realm_access.roles` to `ROLE_DONOR|HOSPITAL|PHARMACY|ADMIN`.
+
+Self-registered users get `default-roles-medilink`, which includes `donor`. Its composites are declared on the role
+itself in `roles.realm`, because Keycloak ignores `defaultRole.composites` on import. The built-in `offline_access` and
+`uma_authorization` roles are listed there too, because a composite can only reference a role that is declared.
+
+## Login theme `medilink`
+
+`themes/medilink/login/` replaces Keycloak's stock pages for sign in, create account, password reset and the related
+pages. The realm selects it with `"loginTheme": "medilink"`. Compose mounts `./keycloak/themes` on `/opt/keycloak/themes`
+(read-only), and theme caching is off (`KC_SPI_THEME_CACHE_*=false`, `KC_SPI_THEME_STATIC_MAX_AGE=-1`), so an edit
+shows up on the next page reload with no restart.
+
+- `parent=base`, so the theme owns all the markup and CSS. PatternFly is not loaded. `theme.properties` maps the `kc*` class
+  properties to `ml-*` classes, so the base pages we don't override still pick up our fields and buttons.
+- Overridden templates: `template.ftl` (split layout), `login.ftl`, `register.ftl`, `login-reset-password.ftl`,
+  `login-update-password.ftl`, `info.ftl`, `error.ftl`, `login-page-expired.ftl`, `logout-confirm.ftl`.
+  Field `name`/`id`s and form actions are the ones the base theme uses (`username`, `password`, `password-confirm`,
+  `email`, `firstName`, `lastName`, `#kc-login`, ...). Errors render under their field through `messagesPerField`.
+- `messages/messages_en.properties`: MediLink copy. Errors say what to fix. `locales=en`.
+- `resources/css/medilink.css`: tokens from `DESIGN-FIRST-IMPRESSION.md` (Venous, Arterial, Oxygen, Plasma, Ink), and the
+  app's field (12px radius) and button (14px radius) styles. Light and dark follow `prefers-color-scheme`, and the
+  layout holds down to 360px. Inter is self-hosted in `resources/fonts/`, with the system font stack first.
+- `resources/js/pulse.js`: vanilla port of the frontend's `src/brand/pulse-engine.ts` (same coastline, donors, seed and
+  timeline). It adds a `strip` layout for the 140px band shown on phones. If you change the React engine, port the change here too.
+- `resources/js/forms.js`: inline validation on register and update password. It checks a field on blur, re-checks while the
+  person corrects it, and checks every field on submit. Keycloak's server-side validation still decides.
+- `resetPasswordAllowed` is on, so the "Forgot password?" link shows. No SMTP server is configured, so the email itself is not sent.
+
+To check the theme, open http://localhost:3000 and click "Sign in".
 
 ## Test users (password = username)
 
