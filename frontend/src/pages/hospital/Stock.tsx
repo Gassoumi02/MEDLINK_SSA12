@@ -21,7 +21,7 @@ export function HospitalStock() {
         }
       />
       <StockView siteId={me.id} />
-      <Sheet open={sheet} onClose={() => setSheet(false)} title="Declare surplus" description="Offer what you won’t use, so another site can take it.">
+      <Sheet grouped open={sheet} onClose={() => setSheet(false)} title="Declare surplus" description="Offer what you won’t use, so another site can take it.">
         <SurplusForm siteId={me.id} siteName={me.siteName} defaultType="BLOOD" onDone={() => setSheet(false)} />
       </Sheet>
     </Page>

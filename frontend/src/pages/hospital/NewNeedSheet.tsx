@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { format } from 'date-fns';
 import { useCreateRequest } from '@/api/requests';
 import type { BloodGroup, BloodRequestInput, Urgency } from '@/api/types';
-import { format } from 'date-fns';
-import { BloodGroupPicker, Button, DateField, SegmentedControl, Select, Sheet, Stepper, TextArea, toast } from '@/ui';
+import { groupLabel } from '@/lib/bloodCompat';
+import { BloodGroupPicker, DateField, FieldRow, FormSection, SegmentedControl, Select, Sheet, Stepper, SubmitBar, TextArea, toast } from '@/ui';
 
 /** '' = any time that day (sent as 23:59); otherwise a whole hour from 06:00 to 22:00. */
 const TIMES = [
@@ -14,7 +15,24 @@ const TIMES = [
   }),
 ];
 
-/** "New need" sheet: blood group, quantity, urgency, needed-by and notes → POST /api/requests. */
+/** What each level means, in the words a ward would use. */
+export const URGENCY_HINTS: Record<Urgency, string> = {
+  CRITICAL: 'A life depends on it within hours.',
+  HIGH: 'Needed today or tomorrow, for surgery or an ongoing transfusion.',
+  NORMAL: 'Planned care or rebuilding stock over the coming days.',
+};
+
+const URGENCY_WORD: Record<Urgency, string> = { CRITICAL: 'critical', HIGH: 'high urgency', NORMAL: 'normal urgency' };
+
+/** "Publish need: 2 units of O−, critical, as soon as possible" */
+export function needSummary(n: { bloodGroup: BloodGroup; quantity: number; urgency: Urgency; neededBy: string; neededAt: string }) {
+  const when = n.neededBy
+    ? `by ${format(new Date(`${n.neededBy}T00:00`), 'EEE d MMM')}${n.neededAt ? ` at ${n.neededAt}` : ''}`
+    : 'as soon as possible';
+  return `Publish need: ${n.quantity} ${n.quantity === 1 ? 'unit' : 'units'} of ${groupLabel(n.bloodGroup)}, ${URGENCY_WORD[n.urgency]}, ${when}`;
+}
+
+/** "New need" sheet: what, how urgent, when, notes → summary → POST /api/requests. */
 export function NewNeedSheet({ open, onClose, siteId }: { open: boolean; onClose: () => void; siteId: number }) {
   const create = useCreateRequest();
   const navigate = useNavigate();
@@ -25,6 +43,8 @@ export function NewNeedSheet({ open, onClose, siteId }: { open: boolean; onClose
   const [neededAt, setNeededAt] = useState('');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState<string>();
+  const urgencyHintId = useId();
+  const qtyLabelId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -70,40 +90,42 @@ export function NewNeedSheet({ open, onClose, siteId }: { open: boolean; onClose
       open={open}
       onClose={onClose}
       dismissible={!create.isPending}
+      grouped
       title="New need"
       description="Compatible donors nearby are alerted when you find donors for it."
       footer={
-        <Button size="lg" tone="pink" fullWidth loading={create.isPending} onClick={publish}>
+        <SubmitBar
+          tone="pink"
+          loading={create.isPending}
+          onClick={publish}
+          reason={bloodGroup ? undefined : 'Choose a blood group to publish.'}
+          summary={bloodGroup ? needSummary({ bloodGroup, quantity, urgency, neededBy, neededAt }) : undefined}
+        >
           Publish need
-        </Button>
+        </SubmitBar>
       }
     >
-      <div className="space-y-6">
-        <div>
-          <p className="mb-2 px-1 text-footnote font-medium text-label-2">Blood group</p>
+      <FormSection title="What">
+        <FieldRow>
           <BloodGroupPicker
             size="md"
             ariaLabel="Blood group"
+            compatibility="need"
             value={bloodGroup}
             onChange={(g) => {
               setBloodGroup(g);
               setError(undefined);
             }}
+            error={error}
           />
-          {error && (
-            <p role="alert" className="mt-2 px-1 text-footnote text-[var(--red-ink)]">
-              {error}
-            </p>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="px-1 text-body text-label">Quantity</p>
+        </FieldRow>
+        <FieldRow label="Quantity" labelId={qtyLabelId} hint="1 unit is one bag of about 450 ml.">
           <Stepper label="Quantity" value={quantity} onChange={setQuantity} min={1} max={20} unit={quantity === 1 ? 'unit' : 'units'} />
-        </div>
+        </FieldRow>
+      </FormSection>
 
-        <div>
-          <p className="mb-2 px-1 text-footnote font-medium text-label-2">Urgency</p>
+      <FormSection title="How urgent">
+        <FieldRow>
           <SegmentedControl<Urgency>
             ariaLabel="Urgency"
             className="w-full"
@@ -115,9 +137,14 @@ export function NewNeedSheet({ open, onClose, siteId }: { open: boolean; onClose
               { value: 'NORMAL', label: 'Normal' },
             ]}
           />
-        </div>
+          <p id={urgencyHintId} className="mt-2.5 px-1 text-footnote text-label-2" aria-live="polite" data-testid="urgency-hint">
+            {URGENCY_HINTS[urgency]}
+          </p>
+        </FieldRow>
+      </FormSection>
 
-        <div>
+      <FormSection title="When" footer="Leave the date empty for as soon as possible.">
+        <FieldRow>
           <div className={neededBy ? 'grid grid-cols-[minmax(0,1fr)_116px] items-start gap-3' : undefined}>
             <DateField
               label="Needed by (optional)"
@@ -129,10 +156,22 @@ export function NewNeedSheet({ open, onClose, siteId }: { open: boolean; onClose
             />
             {neededBy && <Select label="Time" value={neededAt} onChange={(e) => setNeededAt(e.target.value)} options={TIMES} />}
           </div>
-          <p className="mt-1.5 px-1 text-footnote text-label-2">Leave the date empty for as soon as possible.</p>
-        </div>
-        <TextArea label="Notes (optional)" placeholder="What donors and staff should know" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} />
-      </div>
+        </FieldRow>
+      </FormSection>
+
+      <FormSection title="Notes">
+        <FieldRow>
+          <TextArea
+            label="Notes (optional)"
+            placeholder="Ward, theatre or anything donors and staff should know"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            maxLength={500}
+            showCount
+            hint="Donors see these notes in their alert."
+          />
+        </FieldRow>
+      </FormSection>
     </Sheet>
   );
 }

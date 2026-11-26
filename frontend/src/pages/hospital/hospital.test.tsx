@@ -322,3 +322,116 @@ describe('Role guard', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/donor'));
   });
 });
+
+describe('New need form', () => {
+  it('explains each urgency, shows the compatible donors and a summary line, then posts exactly that', async () => {
+    asHospital();
+    let posted: unknown;
+    server.use(
+      http.post(`${API}/api/requests`, async ({ request }) => {
+        posted = await request.json();
+        return HttpResponse.json({ ...bloodRequest, id: 'n2' }, { status: 201 });
+      }),
+      http.get(`${API}/api/requests/n2`, () => HttpResponse.json({ ...bloodRequest, id: 'n2' })),
+    );
+    const user = userEvent.setup();
+    renderApp('/hospital/needs', { roles: ['hospital'] });
+    await user.click(await screen.findByRole('button', { name: 'New need' }));
+    const sheet = await screen.findByRole('dialog', { name: 'New need' });
+
+    // Grouped sections.
+    for (const name of ['What', 'How urgent', 'When', 'Notes']) expect(within(sheet).getByRole('region', { name })).toBeInTheDocument();
+
+    // Publish is blocked with a reason until a group is chosen.
+    const publish = within(sheet).getByRole('button', { name: 'Publish need' });
+    expect(publish).toHaveAttribute('aria-disabled', 'true');
+    expect(publish).toHaveAccessibleDescription('Choose a blood group to publish.');
+
+    // Arrow keys move through the 8 tiles like a radio group.
+    const tiles = within(sheet).getAllByRole('radio');
+    tiles[0]!.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(within(sheet).getByRole('radio', { name: 'A-' })).toHaveAttribute('aria-checked', 'true');
+    await user.keyboard('{ArrowDown}{ArrowRight}{ArrowRight}');
+    const oNeg = within(sheet).getByRole('radio', { name: 'O-' });
+    expect(oNeg).toHaveAttribute('aria-checked', 'true');
+    expect(oNeg).toHaveFocus();
+    // "Compatible donors" instead of "Can receive from".
+    expect(within(sheet).queryByRole('list', { name: 'Can receive from' })).not.toBeInTheDocument();
+    expect(within(within(sheet).getByRole('list', { name: 'Compatible donors' })).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['O−']);
+    expect(within(sheet).getByText('O negative selected. Compatible donors O negative only.')).toBeInTheDocument();
+
+    expect(within(sheet).getByTestId('urgency-hint')).toHaveTextContent('Needed today or tomorrow, for surgery or an ongoing transfusion.');
+    await user.click(within(sheet).getByRole('tab', { name: 'Critical' }));
+    expect(within(sheet).getByTestId('urgency-hint')).toHaveTextContent('A life depends on it within hours.');
+
+    expect(publish).not.toHaveAttribute('aria-disabled');
+    expect(within(sheet).getByTestId('submit-summary')).toHaveTextContent('Publish need: 2 units of O−, critical, as soon as possible');
+    expect(publish).toHaveAccessibleDescription('Publish need: 2 units of O−, critical, as soon as possible');
+    await user.click(within(sheet).getByRole('button', { name: 'Decrease Quantity' }));
+    expect(within(sheet).getByTestId('submit-summary')).toHaveTextContent('Publish need: 1 unit of O−, critical, as soon as possible');
+
+    await user.click(publish);
+    await waitFor(() => expect(posted).toEqual({ siteId: 2, bloodGroup: 'O-', quantity: 1, urgency: 'CRITICAL' }));
+    expect(await screen.findByText('Need published')).toBeInTheDocument();
+  });
+});
+
+describe('Complete appointment sheet', () => {
+  it('summarises the donor, explains the switch, and ends on a clear outcome', async () => {
+    asHospital();
+    let body: unknown;
+    server.use(
+      http.get(`${API}/api/appointments/site/2`, () => HttpResponse.json([todays()])),
+      http.patch(`${API}/api/appointments/12/complete`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(todays({ status: 'COMPLETED', donation: { recorded: true, donationId: 'd-3', stockUpdated: false } }));
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp('/hospital/appointments', { roles: ['hospital'] });
+    const row = await screen.findByTestId('site-appointment');
+    await within(row).findByText('Amira Trabelsi');
+    await user.click(within(row).getByRole('button', { name: 'Complete' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Complete appointment' });
+
+    const who = within(sheet).getByTestId('complete-donor');
+    expect(who).toHaveTextContent('Amira Trabelsi');
+    expect(who).toHaveTextContent('Today, 09:00 – 09:30');
+    expect(within(who).getByLabelText('Blood group O-')).toBeInTheDocument();
+    expect(within(sheet).getByRole('switch', { name: 'Record donation' })).toHaveAccessibleDescription('The units go into your blood stock.');
+    expect(within(sheet).getByTestId('submit-summary')).toHaveTextContent('Records 1 unit of O− from Amira Trabelsi and adds it to your stock.');
+    await user.click(within(sheet).getByRole('button', { name: 'Increase Quantity' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Increase Quantity' }));
+    expect(within(sheet).getByTestId('submit-summary')).toHaveTextContent('Records 3 units of O−');
+    await user.click(within(sheet).getByRole('button', { name: 'Complete and record donation' }));
+
+    const outcome = await screen.findByTestId('donation-outcome');
+    expect(body).toEqual({ recordDonation: true, quantity: 3 });
+    expect(within(outcome).getByText('Donation recorded · stock update pending')).toBeInTheDocument();
+    const receipt = within(outcome).getByTestId('outcome-receipt');
+    expect(receipt).toHaveTextContent('DonorAmira Trabelsi');
+    expect(receipt).toHaveTextContent('Recorded3 units of O−');
+    expect(receipt).toHaveTextContent('StockPending');
+    expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument();
+  });
+
+  it('says plainly that nothing was recorded when the switch is off', async () => {
+    asHospital();
+    server.use(
+      http.get(`${API}/api/appointments/site/2`, () => HttpResponse.json([todays()])),
+      http.patch(`${API}/api/appointments/12/complete`, () => HttpResponse.json(todays({ status: 'COMPLETED' }))),
+    );
+    const user = userEvent.setup();
+    renderApp('/hospital/appointments', { roles: ['hospital'] });
+    await user.click(within(await screen.findByTestId('site-appointment')).getByRole('button', { name: 'Complete' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Complete appointment' });
+    await user.click(within(sheet).getByRole('switch', { name: 'Record donation' }));
+    await waitFor(() => expect(within(sheet).queryByRole('button', { name: 'Increase Quantity' })).not.toBeInTheDocument());
+    expect(within(sheet).getByTestId('submit-summary')).toHaveTextContent('Marks the appointment completed. No donation is recorded.');
+    await user.click(within(sheet).getByRole('button', { name: 'Complete appointment' }));
+    const outcome = await screen.findByTestId('donation-outcome');
+    expect(outcome).toHaveAttribute('data-recorded', 'none');
+    expect(within(outcome).getByTestId('outcome-receipt')).toHaveTextContent('StockUnchanged');
+  });
+});
