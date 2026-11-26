@@ -68,7 +68,10 @@ Every page has a loading state (skeletons, never a spinner alone), an empty stat
 | `toast` | `toast.success('Need published')`, `toast.error(…)`, `toast.info(…)`. API errors are toasted for you |
 | `Skeleton`, `SkeletonList`, `EmptyState`, `ErrorState` | Loading, empty and error states |
 | `MapView` | `pins: MapPin[]` (`color`, `kind: 'pin' | 'dot'`, `draggable`), fits all pins, lazy-loaded. Standard OpenStreetMap tiles, calmed per theme by a CSS filter on the tile pane (markers stay vivid); plug in another provider with runtime `MAP_TILES_LIGHT` / `MAP_TILES_DARK` (env.js) or `VITE_MAP_TILES_LIGHT` / `VITE_MAP_TILES_DARK` |
-| `BloodGroupPicker` | The 8 blood groups as big pills (`size` `md` / `lg`) |
+| `BloodGroupPicker` | The 8 blood groups as large tiles (radio group, arrows / Home / End), with compatibility chips from the ABO/Rh table: `compatibility` `donor` (can give to / receive from), `need` (compatible donors), `stock` (can give to) or `none`; `error` |
+| `FormSection`, `FieldRow` | Inset grouped form sections (heading, hairline rows, footer, `action`) and their rows (label + hint left, control right, or a padded cell). `Sheet grouped` gives sheets the grouped background |
+| `SubmitBar` | The primary action with its sentence: `reason` (what is missing, button aria-disabled but clickable to reveal errors; `hardDisabled` to disable) or `summary` (what will happen) |
+| `useField`, `touchAll` | Validation timing: error on blur, live while correcting, tick once valid. Rules in `@/lib/validation` (Tunisian phone, names, quantities) say how to fix the value |
 | `Switch` | iOS toggle row with `label` and `hint` (`role=switch`) |
 | `Notice` | Inline tinted banner (`tone` orange / red / green / blue, `title`): warnings, eligibility, outcomes |
 | `DateStrip`, `SlotGrid` | Day picker (`days` from `nextDays(7)`) and time chips with places left |
