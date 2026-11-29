@@ -35,6 +35,7 @@ Environment overrides:
 | --- | --- | --- |
 | `/api/users/**` | `lb://user-service` | required |
 | `/api/requests/**` | `lb://request-service` | required |
+| `GET /api/public/**` | `lb://request-service` (route `request-service-public`) | **open** (anonymised welcome-page data, `/api/public/needs/summary`) |
 | `/api/appointments/**` | `lb://appointment-service` | required |
 | `/api/stocks/**` | `lb://stock-service` | required |
 | `/api/donations/**` | `lb://donation-service` | required |
@@ -49,7 +50,9 @@ stock 8084, donation 8085, matching 8086).
 - The `Authorization` header is forwarded untouched: each service re-validates the token and applies its own role rules.
 - The gateway checks the token like the services: issuer `http://localhost:8180/realms/medilink`, Keycloak
   `realm_access.roles` (`donor`, `hospital`, `pharmacy`, `admin`) become `ROLE_*`.
-- No token or an invalid token on `/api/**` → **401**. A non-admin on `/api/platform/health` → **403**.
+- `GET /api/public/**` needs no token (other methods → 401). Call it **without** an `Authorization` header: a present
+  but invalid token is still rejected with 401. CORS is the same as for `/api`.
+- No token or an invalid token on the rest of `/api/**` → **401**. A non-admin on `/api/platform/health` → **403**.
 
 ### Platform health (admin page)
 
@@ -95,13 +98,15 @@ Invoke-RestMethod http://localhost:8080/api/requests/urgent -Headers @{Authoriza
 
 ```bash
 curl -H "Authorization: Bearer <token>" http://localhost:8080/api/requests/urgent
+curl http://localhost:8080/api/public/needs/summary   # public, no token
 ```
 
 ## Tests
 
 `.\mvnw.cmd verify` runs the gateway with WireMock as the downstream services (Spring Cloud simple discovery for
 `lb://`) and a test JWT decoder: route forwarding (path, query, `Authorization` intact), 401 / 403, platform health,
-CORS preflight and header dedupe, docs rewrite, Swagger config, 503 ProblemDetail (not registered and connection
+CORS preflight and header dedupe, `/api/public/**` forwarded without a token (+ its CORS preflight, POST → 401),
+docs rewrite, Swagger config, 503 ProblemDetail (not registered and connection
 refused), and the `dev` profile static routes.
 
 ## Integration snippets
