@@ -48,6 +48,9 @@ public class SecurityConfig {
         http.authorizeHttpRequests(a -> a
                         .requestMatchers(PUBLIC).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
+                        // Site verification queue: admin only.
+                        .requestMatchers(HttpMethod.GET, "/api/users/pending").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/users/*/approve", "/api/users/*/reject").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/users/**").hasRole("ADMIN")
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll())
