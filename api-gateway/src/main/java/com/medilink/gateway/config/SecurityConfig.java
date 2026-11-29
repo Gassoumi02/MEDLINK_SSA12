@@ -51,6 +51,8 @@ public class SecurityConfig {
         return http.authorizeExchange(a -> a
                         .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .pathMatchers(PUBLIC).permitAll()
+                        // anonymised welcome-page data served by request-service, read-only
+                        .pathMatchers(HttpMethod.GET, "/api/public/**").permitAll()
                         .pathMatchers("/api/platform/**").hasRole("ADMIN")
                         .pathMatchers("/api/**").authenticated()
                         .anyExchange().denyAll())
