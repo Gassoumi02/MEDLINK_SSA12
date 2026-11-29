@@ -120,3 +120,29 @@ Loaded at start-up when the table is empty (`DEMO_DATA_ENABLED=false` to skip):
 ```
 
 **CI** (Aziz): run `mvn -B verify` in `user-service/`. Java 17 is enough, no services needed.
+
+## Self-registration by role and site verification
+| Method | Path | Who | Notes |
+| --- | --- | --- | --- |
+| POST | `/api/users/registrations` | any signed-in account, once | DONOR → `ACTIVE`. HOSPITAL / PHARMACY → `PENDING_VERIFICATION` (needs `licenseNumber`); their default Keycloak role `donor` is removed. ADMIN → 403. Second profile → 409 |
+| GET | `/api/users/pending` | admin | sites waiting for verification, oldest first |
+| POST | `/api/users/{id}/approve` | admin | Keycloak first (add `hospital`/`pharmacy`, remove `donor`), then `ACTIVE`. Keycloak down → 503, still pending |
+| POST | `/api/users/{id}/reject` | admin | body `{"reason":"..."}` (3–300 chars) → `REJECTED` |
+
+- `status` is now in every user JSON (`/me` too): `ACTIVE | PENDING_VERIFICATION | REJECTED`, with `licenseNumber`,
+  `rejectionReason`, `verifiedAt`, `verifiedBy`, `keycloakSyncPending`. Existing rows become `ACTIVE`.
+- Only `ACTIVE` accounts count in `/donors` (Matching) and `/sites/{id}/exists` (Request): a pending hospital is "not found".
+- If Keycloak is down while a site registers, the profile is still saved (pending) with `keycloakSyncPending=true`;
+  approving it re-applies the role changes.
+
+### Keycloak Admin API
+Confidential client `user-service` with a service account holding the `realm-management` roles
+`manage-users`, `view-users`, `query-users`, `view-realm`.
+
+| Property | Env | Default |
+| --- | --- | --- |
+| `medilink.keycloak.admin.enabled` | `KEYCLOAK_ADMIN_ENABLED` | `true` (`false` in dev/test: changes only logged) |
+| `medilink.keycloak.admin.base-url` | `KEYCLOAK_ADMIN_URL` | `http://localhost:8180` (docker: `http://keycloak:8080`) |
+| `medilink.keycloak.admin.realm` | `KEYCLOAK_ADMIN_REALM` | `medilink` |
+| `medilink.keycloak.admin.token-uri` | `KEYCLOAK_ADMIN_TOKEN_URI` | `{base-url}/realms/{realm}/protocol/openid-connect/token` |
+| `medilink.keycloak.admin.client-id` / `client-secret` | `KEYCLOAK_ADMIN_CLIENT_ID` / `KEYCLOAK_ADMIN_CLIENT_SECRET` | `user-service` / `user-service-secret` |
