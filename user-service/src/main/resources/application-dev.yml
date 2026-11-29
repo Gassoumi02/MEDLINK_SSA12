@@ -19,3 +19,6 @@ eureka:
 medilink:
   security:
     enabled: false
+  keycloak:
+    admin:
+      enabled: false   # role changes are only logged
