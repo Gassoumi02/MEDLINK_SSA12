@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/server';
 import { renderApp } from '@/test/render';
-import { API, adminUser, donorsById, health } from '@/test/fixtures';
+import { API, adminUser, donorsById, health, pendingHospital, pendingPharmacy } from '@/test/fixtures';
 
 const asAdmin = () => server.use(http.get(`${API}/api/users/me`, () => HttpResponse.json(adminUser)));
 
@@ -73,5 +73,87 @@ describe('Admin platform', () => {
     asAdmin();
     renderApp('/admin/platform', { roles: ['admin'] });
     expect(await screen.findByText('All services are up')).toBeInTheDocument();
+  });
+});
+
+describe('Admin pending sites', () => {
+  /** A queue held by the fake server, so approve / reject really change what the next GET returns. */
+  function queue(fail?: 'approve') {
+    const state = { list: [pendingHospital, pendingPharmacy], approved: [] as string[], rejected: [] as Array<{ id: string; body: unknown }> };
+    server.use(
+      http.get(`${API}/api/users/pending`, () => HttpResponse.json(state.list)),
+      http.post(`${API}/api/users/:id/approve`, ({ params }) => {
+        if (fail === 'approve') return HttpResponse.json({ title: 'Unavailable', status: 503, detail: 'Keycloak is unreachable. Nothing was changed, try again.' }, { status: 503 });
+        state.approved.push(params.id as string);
+        state.list = state.list.filter((u) => String(u.id) !== params.id);
+        return HttpResponse.json({ ...pendingHospital, status: 'ACTIVE' });
+      }),
+      http.post(`${API}/api/users/:id/reject`, async ({ params, request }) => {
+        state.rejected.push({ id: params.id as string, body: await request.json() });
+        state.list = state.list.filter((u) => String(u.id) !== params.id);
+        return HttpResponse.json({ ...pendingPharmacy, status: 'REJECTED' });
+      }),
+    );
+    return state;
+  }
+  const badge = () => within(screen.getByRole('link', { name: /pending sites/i })).queryByText(/^\d+$/)?.textContent;
+
+  it('counts pending sites in the nav and approves after confirmation', async () => {
+    asAdmin();
+    const state = queue();
+    const user = userEvent.setup();
+    renderApp('/admin/pending', { roles: ['admin'] });
+
+    const cards = await screen.findAllByTestId('pending-site');
+    expect(cards).toHaveLength(2);
+    await waitFor(() => expect(badge()).toBe('2'));
+    const hospital = screen.getByRole('listitem', { name: 'Clinique El Menzah' });
+    expect(hospital).toHaveTextContent('Hospital');
+    expect(hospital).toHaveTextContent('MS-2019-0412');
+    expect(hospital).toHaveTextContent('12 Rue du Lac Biwa, El Menzah 6, Ariana');
+    expect(hospital).toHaveTextContent('Leila Gharbi');
+    expect(hospital).toHaveTextContent('+216 71 234 567');
+    expect(within(hospital).getByTestId('map')).toHaveTextContent('Clinique El Menzah');
+
+    await user.click(within(hospital).getByRole('button', { name: 'Approve Clinique El Menzah' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Approve Clinique El Menzah?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Approve' }));
+    // Optimistic: the card leaves at once.
+    await waitFor(() => expect(screen.queryByRole('listitem', { name: 'Clinique El Menzah' })).not.toBeInTheDocument());
+    expect(await screen.findByText('Hospital approved')).toBeInTheDocument();
+    expect(state.approved).toEqual(['21']);
+    await waitFor(() => expect(badge()).toBe('1'));
+  });
+
+  it('rejects only with a reason, and sends it', async () => {
+    asAdmin();
+    const state = queue();
+    const user = userEvent.setup();
+    renderApp('/admin/pending', { roles: ['admin'] });
+
+    const pharmacy = await screen.findByRole('listitem', { name: 'Pharmacie Ennasr' });
+    await user.click(within(pharmacy).getByRole('button', { name: 'Reject Pharmacie Ennasr' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Reject Pharmacie Ennasr?' });
+    await user.click(within(sheet).getByRole('button', { name: 'Reject registration' }));
+    expect(await within(sheet).findByText('Say why, so the site knows what to fix')).toBeInTheDocument();
+    expect(state.rejected).toEqual([]);
+
+    await user.type(within(sheet).getByLabelText('Reason for the site'), 'The licence number is not in the Order of Pharmacists register.');
+    await user.click(within(sheet).getByRole('button', { name: 'Reject registration' }));
+    await waitFor(() => expect(state.rejected).toEqual([{ id: '22', body: { reason: 'The licence number is not in the Order of Pharmacists register.' } }]));
+    expect(await screen.findByText('Rejected')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('listitem', { name: 'Pharmacie Ennasr' })).not.toBeInTheDocument());
+  });
+
+  it('puts the card back when approval fails', async () => {
+    asAdmin();
+    queue('approve');
+    const user = userEvent.setup();
+    renderApp('/admin/pending', { roles: ['admin'] });
+    const hospital = await screen.findByRole('listitem', { name: 'Clinique El Menzah' });
+    await user.click(within(hospital).getByRole('button', { name: 'Approve Clinique El Menzah' }));
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Approve' }));
+    expect(await screen.findByText('Keycloak is unreachable. Nothing was changed, try again.')).toBeInTheDocument();
+    expect(await screen.findByRole('listitem', { name: 'Clinique El Menzah' })).toBeInTheDocument();
   });
 });
