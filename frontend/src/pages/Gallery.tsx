@@ -47,6 +47,8 @@ import { EligibilityCard } from './donor/EligibilityCard';
 import { PHONE_EXAMPLE, personName, tunisianPhone } from '@/lib/validation';
 
 const AppPreview = lazy(() => import('./AppPreview'));
+const JourneyStory = lazy(() => import('@/brand/journey/JourneyStory'));
+const WelcomePreview = lazy(() => import('./WelcomePreview'));
 
 const day = nextDays(1)[0]!;
 const slots: Slot[] = ['08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '13:00', '13:30', '14:00', '15:30'].map((t, i) => ({
@@ -308,6 +310,26 @@ function Showcase() {
 
 /** /__gallery (dev only): every shared component, side by side in light and dark. */
 export default function Gallery() {
+  // /__gallery/welcome: the welcome page without Keycloak (role choices toast instead of redirecting).
+  if (window.location.pathname.startsWith('/__gallery/welcome')) {
+    return (
+      <Suspense fallback={null}>
+        <WelcomePreview />
+      </Suspense>
+    );
+  }
+  // /__gallery/journey: the welcome page's story section alone, on plum (?reduced forces reduced motion).
+  if (window.location.pathname.startsWith('/__gallery/journey')) {
+    return (
+      <Suspense fallback={null}>
+        <div style={{ background: '#2A0714', minHeight: '100dvh' }}>
+          <div style={{ height: '60vh' }} />
+          <JourneyStory reducedMotion={new URLSearchParams(window.location.search).has('reduced') || undefined} />
+          <div style={{ height: '60vh' }} />
+        </div>
+      </Suspense>
+    );
+  }
   if (window.location.pathname.startsWith('/__gallery/app')) {
     return (
       <Suspense fallback={null}>

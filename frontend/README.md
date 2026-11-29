@@ -45,7 +45,9 @@ One build runs anywhere. `index.html` loads `/env.js` before the app, and its va
 | `API_URL` | `VITE_API_URL` | `http://localhost:8080` |
 | `KEYCLOAK_URL` | `VITE_KEYCLOAK_URL` | `http://localhost:8180` |
 | `KEYCLOAK_REALM` | `VITE_KEYCLOAK_REALM` | `medilink` |
-| `KEYCLOAK_CLIENT_ID` | `VITE_KEYCLOAK_CLIENT_ID` | `medilink-frontend` |
+| `KEYCLOAK_CLIENT_ID` | `VITE_KEYCLOAK_CLIENT_ID` | `medilink-frontend` (donor sign-up and every sign in) |
+| `KEYCLOAK_HOSPITAL_CLIENT_ID` | `VITE_KEYCLOAK_HOSPITAL_CLIENT_ID` | `medilink-hospital` (hospital sign-up) |
+| `KEYCLOAK_PHARMACY_CLIENT_ID` | `VITE_KEYCLOAK_PHARMACY_CLIENT_ID` | `medilink-pharmacy` (pharmacy sign-up) |
 | `MAP_TILES_LIGHT` | `VITE_MAP_TILES_LIGHT` | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` |
 | `MAP_TILES_DARK` | `VITE_MAP_TILES_DARK` | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` (darkened with a CSS filter) |
 

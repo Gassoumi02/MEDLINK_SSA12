@@ -15,6 +15,10 @@ export interface AuthState {
   profile: TokenProfile;
   roles: AppRole[];
   hasRole: (...roles: AppRole[]) => boolean;
+  /** The Keycloak client that issued the token (`azp`): tells which sign-up the person started. */
+  clientId?: string;
+  /** Forces a token refresh, so roles granted since sign in (e.g. after approval) arrive. */
+  refresh?: () => Promise<boolean>;
   /** A fresh access token (refreshed when it expires within 30 s). */
   getToken: () => Promise<string | undefined>;
   logout: () => void;

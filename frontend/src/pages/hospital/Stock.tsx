@@ -14,7 +14,7 @@ export function HospitalStock() {
         title="Stock"
         subtitle={me.siteName ?? undefined}
         actions={
-          <Button variant="tinted" icon={<HandHeart size={17} />} onClick={() => setSheet(true)} aria-label="Declare surplus">
+          <Button variant="tinted" tone="accent" icon={<HandHeart size={17} />} onClick={() => setSheet(true)} aria-label="Declare surplus">
             <span className="hidden sm:inline">Declare surplus</span>
             <span className="sm:hidden">Surplus</span>
           </Button>

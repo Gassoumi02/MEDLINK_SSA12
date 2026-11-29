@@ -21,6 +21,7 @@ export function LocationPicker({
   height = 260,
   actions,
   fallbackHint = 'Drag the pin to where you live.',
+  pinHint = 'Drag the pin to where you live. Hospitals only see how far you are from them.',
 }: {
   value: Position;
   onChange: (p: Position) => void;
@@ -29,6 +30,8 @@ export function LocationPicker({
   actions?: ReactNode;
   /** What to do when the browser can't share the location. */
   fallbackHint?: string;
+  /** The line under the map. */
+  pinHint?: string;
 }) {
   const [locating, setLocating] = useState(false);
   const [problem, setProblem] = useState<string>();
@@ -83,7 +86,7 @@ export function LocationPicker({
           {problem}
         </p>
       ) : (
-        <p className="mt-1.5 px-1 text-footnote text-label-2">Drag the pin to where you live. Hospitals only see how far you are from them.</p>
+        <p className="mt-1.5 px-1 text-footnote text-label-2">{pinHint}</p>
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 import { addDays, format } from 'date-fns';
 import type { Alert, Appointment, BloodRequest, Eligibility, MatchResult, ServiceHealth, SiteStock, Slot, StockItem, User } from '@/api/types';
+import type { PublicNeedsSummary } from '@/api/publicNeeds';
 
 export const API = 'http://localhost:8080';
 
@@ -208,3 +209,58 @@ export const health: ServiceHealth[] = [
   'donation-service',
   'matching-service',
 ].map((service) => ({ service, status: 'UP', instances: 1 }));
+
+// ---- Role sign-up: sites waiting for verification ----
+export const pendingHospital: User = siteUser({
+  id: 21,
+  keycloakId: 'newhospital',
+  firstName: 'Leila',
+  lastName: 'Gharbi',
+  email: 'direction@clinique-elmenzah.tn',
+  phone: '+216 71 234 567',
+  role: 'HOSPITAL',
+  latitude: 36.8389,
+  longitude: 10.1658,
+  address: '12 Rue du Lac Biwa, El Menzah 6',
+  city: 'Ariana',
+  siteName: 'Clinique El Menzah',
+  status: 'PENDING_VERIFICATION',
+  licenseNumber: 'MS-2019-0412',
+  createdAt: '2026-11-25T09:15:00Z',
+});
+
+export const pendingPharmacy: User = siteUser({
+  id: 22,
+  keycloakId: 'newpharmacy',
+  firstName: 'Karim',
+  lastName: 'Jaziri',
+  email: 'pharmacie.ennasr@example.tn',
+  phone: '+216 70 555 210',
+  role: 'PHARMACY',
+  latitude: 36.8598,
+  longitude: 10.1586,
+  address: '5 Avenue Hédi Nouira, Ennasr 2',
+  city: 'Ariana',
+  siteName: 'Pharmacie Ennasr',
+  status: 'PENDING_VERIFICATION',
+  licenseNumber: 'OPT-2021-1187',
+  createdAt: '2026-11-25T14:40:00Z',
+});
+
+export const rejectedHospital: User = {
+  ...pendingHospital,
+  status: 'REJECTED',
+  rejectionReason: 'The registration number MS-2019-0412 belongs to another clinic. Send the number on your own licence.',
+};
+
+/** Public needs summary (request-service `GET /api/public/needs/summary`): two Tunis hospitals and Sousse. */
+export const publicNeeds: PublicNeedsSummary = {
+  updatedAt: '2026-11-29T08:12:00Z',
+  openNeeds: 4,
+  byBloodGroup: { 'O-': 2, 'A+': 1, 'B+': 1 },
+  hospitals: [
+    { siteName: 'Hôpital Charles Nicolle', latitude: 36.8024, longitude: 10.1625, needs: [{ bloodGroup: 'O-', urgency: 'CRITICAL', units: 4 }] },
+    { siteName: 'Hôpital Abderrahmen Mami', latitude: 36.8625, longitude: 10.1956, needs: [{ bloodGroup: 'A+', urgency: 'HIGH', units: 2 }] },
+    { siteName: 'Hôpital Sahloul', latitude: 35.8378, longitude: 10.595, needs: [{ bloodGroup: 'O-', urgency: 'NORMAL', units: 2 }, { bloodGroup: 'B+', urgency: 'NORMAL', units: 3 }] },
+  ],
+};

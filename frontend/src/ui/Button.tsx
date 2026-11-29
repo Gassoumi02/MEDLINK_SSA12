@@ -10,7 +10,8 @@ export interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'>
   variant?: ButtonVariant;
   size?: ButtonSize;
   /** Accent colour for filled / tinted / plain buttons. */
-  tone?: 'blue' | 'pink' | 'green' | 'red';
+  /** `accent` follows the signed-in role (html data-role): the primary action of a page. */
+  tone?: 'blue' | 'pink' | 'green' | 'red' | 'accent';
   icon?: ReactNode;
   trailingIcon?: ReactNode;
   loading?: boolean;
@@ -30,9 +31,9 @@ const sizes: Record<ButtonSize, string> = {
 };
 
 // Filled buttons carry white text, so they use the AA-safe fills; tinted ones keep the bright hue at 14 %.
-const fillVar = { blue: 'var(--blue-fill)', pink: 'var(--pink-fill)', green: 'var(--green-fill)', red: 'var(--red-fill)' } as const;
-const toneVar = { blue: 'var(--blue)', pink: 'var(--pink)', green: 'var(--green)', red: 'var(--red)' } as const;
-const inkVar = { blue: 'var(--blue-ink)', pink: 'var(--pink-ink)', green: 'var(--green-ink)', red: 'var(--red-ink)' } as const;
+const fillVar = { accent: 'var(--accent-fill)', blue: 'var(--blue-fill)', pink: 'var(--pink-fill)', green: 'var(--green-fill)', red: 'var(--red-fill)' } as const;
+const toneVar = { accent: 'var(--accent)', blue: 'var(--blue)', pink: 'var(--pink)', green: 'var(--green)', red: 'var(--red)' } as const;
+const inkVar = { accent: 'var(--accent-ink)', blue: 'var(--blue-ink)', pink: 'var(--pink-ink)', green: 'var(--green-ink)', red: 'var(--red-ink)' } as const;
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = 'filled', size = 'md', tone = 'blue', icon, trailingIcon, loading, fullWidth, softDisabled, className, disabled, children, style, type = 'button', ...rest },
@@ -62,7 +63,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       aria-disabled={softDisabled && !isDisabled ? true : undefined}
       className={cn(
         'relative inline-flex select-none items-center justify-center whitespace-nowrap transition-[filter,opacity] duration-150',
-        'hover:brightness-[1.06] active:brightness-95 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-40 aria-disabled:hover:brightness-100',
+        'hover:brightness-[.94] active:brightness-[.88] disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-40 aria-disabled:hover:brightness-100',
         variant === 'plain' && size !== 'sm' ? 'px-2' : '',
         sizes[size],
         fullWidth && 'w-full',

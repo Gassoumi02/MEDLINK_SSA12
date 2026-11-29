@@ -60,7 +60,7 @@ export function DateStrip({
             </span>
             <span className="relative flex h-10 w-10 items-center justify-center">
               {selected && (
-                <motion.span layoutId={`datestrip-${uid}`} transition={spring} className="absolute inset-0 rounded-full bg-[var(--blue-fill)]" />
+                <motion.span layoutId={`datestrip-${uid}`} transition={spring} className="absolute inset-0 rounded-full bg-[var(--select-fill)]" />
               )}
               <span className={cn('tabular relative text-[19px] font-semibold', selected ? 'text-white' : today ? 'text-[var(--red-ink)]' : 'text-label')}>
                 {format(d, 'd')}

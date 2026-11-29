@@ -53,3 +53,42 @@ export const wholeNumber =
 export const required =
   (message: string): Validator =>
   (v) => (v.trim() ? undefined : message);
+
+/** Hospital or pharmacy name, as on its official papers. */
+export const organisationName =
+  (what: 'hospital' | 'pharmacy'): Validator =>
+  (v) => {
+    const t = v.trim();
+    if (!t) return `Enter the ${what}’s official name`;
+    if (t.replace(/[^\p{L}]/gu, '').length < 3) return `Enter the full name, like ${what === 'hospital' ? 'Hôpital Charles Nicolle' : 'Pharmacie Ennasr'}`;
+    if (t.length > 120) return 'Keep the name under 120 characters';
+    return undefined;
+  };
+
+/** Official registration or licence number: 4 to 30 letters, digits, spaces, dashes, dots or slashes, with at least one digit. */
+export const licenceNumber: Validator = (v) => {
+  const t = v.trim();
+  if (!t) return 'Enter the registration or licence number from your official papers';
+  if (!/^[\p{L}\d][\p{L}\d .\-/]{3,29}$/u.test(t)) return 'Use 4 to 30 letters, digits, dashes or slashes, like MS-2019-0412';
+  if (!/\d/.test(t)) return 'The number needs at least one digit, like MS-2019-0412';
+  return undefined;
+};
+
+/** A street address: required, at least a few characters. */
+export const streetAddress: Validator = (v) => {
+  const t = v.trim();
+  if (!t) return 'Enter the street address, like 1 Boulevard du 9 Avril';
+  if (t.length < 5) return 'Add the street and number, like 1 Boulevard du 9 Avril';
+  return undefined;
+};
+
+/** A required Tunisian phone number (sites must be reachable). */
+export const requiredTunisianPhone: Validator = (v) => (v.trim() === '' ? `Enter a phone number the MediLink team can call, like ${PHONE_EXAMPLE}` : tunisianPhone(v));
+
+/** Why an admin rejects a registration: the site reads it, so it must say what to fix. */
+export const rejectionReason: Validator = (v) => {
+  const t = v.trim();
+  if (!t) return 'Say why, so the site knows what to fix';
+  if (t.length < 10) return 'Add a little more detail, at least 10 characters';
+  return undefined;
+};

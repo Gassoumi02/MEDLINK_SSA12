@@ -151,7 +151,7 @@ export function Calendar({ value, min, max, onSelect, large }: CalendarProps) {
                       'tabular flex aspect-square items-center justify-center rounded-full text-[15px] transition-colors duration-150',
                       cell,
                       selected
-                        ? 'bg-[var(--blue-fill)] font-semibold text-white'
+                        ? 'bg-[var(--select-fill)] font-semibold text-white'
                         : isToday
                           ? 'font-semibold text-[var(--blue-ink)] hover:bg-[var(--blue-tint)]'
                           : 'text-label hover:bg-[var(--fill)]',

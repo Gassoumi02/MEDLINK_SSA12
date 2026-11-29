@@ -4,6 +4,7 @@ export const qk = {
   user: (id: number) => ['users', id] as const,
   users: (role?: string) => ['users', 'list', role ?? 'all'] as const,
   site: (id: number) => ['users', 'site', id] as const,
+  pending: ['users', 'pending'] as const,
 
   request: (id: string) => ['requests', id] as const,
   urgentRequests: ['requests', 'urgent'] as const,

@@ -18,7 +18,7 @@ export function StatTile({
   /** Positive = up (green), negative = down (red). */
   trend?: { value: number; label?: string };
   icon?: ReactNode;
-  tone?: 'blue' | 'pink' | 'green' | 'orange' | 'red' | 'indigo';
+  tone?: 'blue' | 'pink' | 'green' | 'orange' | 'red' | 'indigo' | 'accent';
   className?: string;
 }) {
   const up = (trend?.value ?? 0) >= 0;

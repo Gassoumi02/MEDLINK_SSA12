@@ -260,7 +260,7 @@ describe('First-login onboarding', () => {
       http.get(`${API}/api/users/me`, () =>
         HttpResponse.json({ title: 'Not found', status: 404, detail: 'No profile for this user' }, { status: 404 }),
       ),
-      http.post(`${API}/api/users`, async ({ request }) => {
+      http.post(`${API}/api/users/registrations`, async ({ request }) => {
         posted = (await request.json()) as Record<string, unknown>;
         return HttpResponse.json({ id: 16, keycloakId: 'newdonor', ...posted, address: null, siteName: null, active: true, createdAt: '', updatedAt: '' }, { status: 201 });
       }),
@@ -332,7 +332,7 @@ describe('Onboarding validation and review', () => {
     const calls: { posted?: Record<string, unknown> } = {};
     server.use(
       http.get(`${API}/api/users/me`, () => HttpResponse.json({ title: 'Not found', status: 404, detail: 'No profile for this user' }, { status: 404 })),
-      http.post(`${API}/api/users`, async ({ request }) => {
+      http.post(`${API}/api/users/registrations`, async ({ request }) => {
         calls.posted = (await request.json()) as Record<string, unknown>;
         return HttpResponse.json({ id: 16, keycloakId: 'newdonor', ...calls.posted, address: null, siteName: null, active: true, createdAt: '', updatedAt: '' }, { status: 201 });
       }),

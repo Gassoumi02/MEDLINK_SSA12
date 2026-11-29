@@ -1,11 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, ChevronLeft, MapPinned } from 'lucide-react';
+import { ChevronLeft, MapPinned } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { usersApi } from '@/api/users';
 import { qk } from '@/api/keys';
-import type { BloodGroup, User, UserInput } from '@/api/types';
+import type { BloodGroup, RegistrationInput, User } from '@/api/types';
 import { canGiveTo, groupLabel, listGroups } from '@/lib/bloodCompat';
 import { CITIES, findCity } from '@/lib/cities';
 import { cityName, normalizeTunisianPhone, personName, tunisianPhone } from '@/lib/validation';
@@ -20,94 +20,19 @@ import {
   SuccessCheck,
   TextField,
   ThemeToggle,
-  cn,
-  spring,
   touchAll,
   useField,
 } from '@/ui';
+import { EditLink, Progress, ReviewRow, StepHeading } from '../shared/OnboardingKit';
 import { DEFAULT_POSITION, LocationPicker, formatPosition, type Position } from './LocationPicker';
 
 const STEPS = ['About you', 'Blood type', 'Location', 'Review'] as const;
 
-function Progress({ step, onJump }: { step: number; onJump: (i: number) => void }) {
-  const pct = ((step + 1) / STEPS.length) * 100;
-  return (
-    <nav aria-label="Sign-up progress" className="mb-7">
-      <div
-        role="progressbar"
-        aria-valuemin={1}
-        aria-valuemax={STEPS.length}
-        aria-valuenow={step + 1}
-        aria-valuetext={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}
-        aria-label="Progress"
-        className="h-1.5 overflow-hidden rounded-full bg-fill"
-      >
-        <motion.div className="h-full rounded-full bg-[var(--pink-fill)]" initial={false} animate={{ width: `${pct}%` }} transition={spring} />
-      </div>
-      <ol className="mt-2.5 grid grid-cols-4 gap-1">
-        {STEPS.map((s, i) => {
-          const done = i < step;
-          const current = i === step;
-          const content = (
-            <>
-              {done && <Check size={12} strokeWidth={3} className="shrink-0 text-[var(--green-ink)]" aria-hidden />}
-              <span className="truncate">{s}</span>
-              {done && <span className="sr-only">, done</span>}
-            </>
-          );
-          return (
-            <li key={s} aria-current={current ? 'step' : undefined} className={cn('min-w-0 text-[12px] leading-4 sm:text-footnote', i > 0 && 'text-center', i === STEPS.length - 1 && 'text-right')}>
-              {done ? (
-                <button
-                  type="button"
-                  onClick={() => onJump(i)}
-                  className="inline-flex max-w-full items-center gap-1 rounded-md text-label-2 hover:text-label"
-                  aria-label={`${s}, done. Go back to this step`}
-                >
-                  {content}
-                </button>
-              ) : (
-                <span className={cn('inline-flex max-w-full items-center gap-1', current ? 'font-semibold text-label' : 'text-label-2')}>{content}</span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
-  );
-}
-
-function StepHeading({ title, children, force }: { title: string; children?: React.ReactNode; force?: boolean }) {
-  const ref = useRef<HTMLHeadingElement>(null);
-  // Move focus to the new step's title, so keyboard and screen-reader users start at the top of it.
-  useEffect(() => {
-    if (force || (document.activeElement && document.activeElement !== document.body)) ref.current?.focus();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return (
-    <div className="mb-6 px-1">
-      <h1 ref={ref} tabIndex={-1} className="text-[28px] font-bold leading-[34px] tracking-[-0.02em] text-label outline-none">
-        {title}
-      </h1>
-      {children && <p className="mt-2 text-body text-label-2">{children}</p>}
-    </div>
-  );
-}
-
-function ReviewRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-[48px] items-center justify-between gap-4 px-4 py-2.5">
-      <dt className="shrink-0 text-body text-label">{label}</dt>
-      <dd className="min-w-0 text-right text-body text-label-2">{children}</dd>
-    </div>
-  );
-}
-
-/** First login (GET /api/users/me → 404): about you, blood type, location, review → POST /api/users, then what happens next. */
+/** First login (GET /api/users/me → 404): about you, blood type, location, review → POST /api/users/registrations (role DONOR, active at once), then what happens next. */
 export function DonorOnboarding() {
   const { profile, logout } = useAuth();
   const qc = useQueryClient();
-  const create = useMutation({ mutationFn: usersApi.create });
+  const create = useMutation({ mutationFn: usersApi.register });
   const [created, setCreated] = useState<User>();
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
@@ -145,7 +70,7 @@ export function DonorOnboarding() {
     setStep(to);
   };
 
-  const body = (): UserInput => ({
+  const body = (): RegistrationInput => ({
     firstName: firstName.trim(),
     lastName: lastName.trim(),
     email,
@@ -205,7 +130,7 @@ export function DonorOnboarding() {
               ))}
             </ol>
           </FormSection>
-          <Button size="lg" tone="pink" fullWidth className="mt-6" onClick={() => qc.setQueryData(qk.me, created)}>
+          <Button size="lg" tone="accent" fullWidth className="mt-6" onClick={() => qc.setQueryData(qk.me, created)}>
             Go to my home
           </Button>
         </main>
@@ -225,7 +150,7 @@ export function DonorOnboarding() {
       </header>
 
       <main className="w-full max-w-[560px]">
-        <Progress step={step} onJump={go} />
+        <Progress steps={STEPS} step={step} onJump={go} />
 
         <AnimatePresence mode="wait" custom={dir} initial={false}>
           <motion.section
@@ -368,7 +293,7 @@ export function DonorOnboarding() {
           )}
           <SubmitBar
             className="min-w-0 flex-1"
-            tone="pink"
+            tone="accent"
             reason={reason}
             summary={step === 3 && bloodGroup ? `Creates your ${groupLabel(bloodGroup)} donor profile${city.trim() ? ` in ${city.trim()}` : ''}.` : undefined}
             loading={create.isPending}
@@ -383,13 +308,5 @@ export function DonorOnboarding() {
         <ThemeToggle />
       </footer>
     </div>
-  );
-}
-
-function EditLink({ onClick, label }: { onClick: () => void; label: string }) {
-  return (
-    <button type="button" onClick={onClick} aria-label={label} className="rounded-md text-footnote font-medium text-[var(--blue-ink)] hover:opacity-80">
-      Edit
-    </button>
   );
 }

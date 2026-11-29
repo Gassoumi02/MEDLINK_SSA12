@@ -222,7 +222,7 @@ export function HospitalNeedDetail() {
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         {open && (
-          <Button tone="pink" size="lg" icon={<Search size={18} strokeWidth={2.4} />} loading={run.isPending} onClick={findDonors}>
+          <Button tone="accent" size="lg" icon={<Search size={18} strokeWidth={2.4} />} loading={run.isPending} onClick={findDonors}>
             {result ? 'Find donors again' : 'Find donors'}
           </Button>
         )}

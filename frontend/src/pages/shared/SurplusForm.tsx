@@ -159,7 +159,7 @@ export function SurplusForm({
         </FieldRow>
       </FormSection>
 
-      <SubmitBar type="submit" className="mt-7" loading={declare.isPending} reason={reason} summary={summary}>
+      <SubmitBar type="submit" tone="accent" className="mt-7" loading={declare.isPending} reason={reason} summary={summary}>
         Declare surplus
       </SubmitBar>
     </form>

@@ -2,3 +2,4 @@ export { AuthContext, useAuth, type AuthState, type TokenProfile } from './AuthC
 export { KeycloakAuthProvider, StaticAuthProvider, Splash } from './AuthProvider';
 export { useMe } from './useMe';
 export * from './roles';
+export * from './signup';

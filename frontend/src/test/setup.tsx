@@ -14,6 +14,9 @@ vi.mock('@/ui/MapView', () => ({
   ),
 }));
 
+// jsdom has no canvas: the decorative pulse map (role screens) is covered by its own engine test.
+vi.mock('@/brand/PulseMap', () => ({ PulseMap: () => <canvas aria-hidden="true" data-testid="pulse-map" /> }));
+
 // jsdom has no matchMedia: behave like a desktop browser (sidebar, centred sheets).
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
@@ -42,5 +45,9 @@ afterEach(() => {
   cleanup();
   server.resetHandlers();
   toast.clear();
+  // Sign-up role, Keycloak client and the role accent belong to one test only.
+  window.sessionStorage.clear();
+  window.localStorage.clear();
+  document.documentElement.removeAttribute('data-role');
 });
 afterAll(() => server.close());

@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion';
 import { cn } from './cn';
 
-/** Blood-drop glyph in --pink. */
-export function DropGlyph({ size = 20, className, color = 'var(--pink)' }: { size?: number; className?: string; color?: string }) {
+/** Blood-drop glyph, in the role accent (arterial pink for donors). */
+export function DropGlyph({ size = 20, className, color = 'var(--accent)' }: { size?: number; className?: string; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden>
       <path d="M12 2.5S5 10.3 5 15.2A7 7 0 0 0 19 15.2C19 10.3 12 2.5 12 2.5z" fill={color} />

@@ -63,7 +63,7 @@ export function HospitalNeeds() {
         title="Needs"
         subtitle={me.siteName ?? undefined}
         actions={
-          <Button tone="pink" icon={<Plus size={17} strokeWidth={2.5} />} onClick={() => setSheet(true)}>
+          <Button tone="accent" icon={<Plus size={17} strokeWidth={2.5} />} onClick={() => setSheet(true)}>
             New need
           </Button>
         }
@@ -99,7 +99,7 @@ export function HospitalNeeds() {
           }
           action={
             filter !== 'TO_VERIFY' && filter !== 'CLOSED' ? (
-              <Button tone="pink" variant="tinted" icon={<Plus size={16} />} onClick={() => setSheet(true)}>
+              <Button tone="accent" variant="tinted" icon={<Plus size={16} />} onClick={() => setSheet(true)}>
                 New need
               </Button>
             ) : undefined

@@ -95,7 +95,7 @@ export function NewNeedSheet({ open, onClose, siteId }: { open: boolean; onClose
       description="Compatible donors nearby are alerted when you find donors for it."
       footer={
         <SubmitBar
-          tone="pink"
+          tone="accent"
           loading={create.isPending}
           onClick={publish}
           reason={bloodGroup ? undefined : 'Choose a blood group to publish.'}

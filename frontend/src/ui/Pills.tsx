@@ -2,11 +2,12 @@ import type { ReactNode } from 'react';
 import type { AppointmentStatus, BloodGroup, RequestStatus, Urgency } from '@/api/types';
 import { cn } from './cn';
 
-type Tone = 'red' | 'orange' | 'green' | 'blue' | 'indigo' | 'gray' | 'pink';
+type Tone = 'red' | 'orange' | 'green' | 'blue' | 'indigo' | 'gray' | 'pink' | 'accent';
 
 const toneStyle: Record<Tone, React.CSSProperties> = {
   red: { background: 'var(--red-tint)', color: 'var(--red-ink)' },
   pink: { background: 'var(--pink-tint)', color: 'var(--pink-ink)' },
+  accent: { background: 'var(--accent-tint)', color: 'var(--accent-ink)' },
   orange: { background: 'var(--orange-tint)', color: 'var(--orange-ink)' },
   green: { background: 'var(--green-tint)', color: 'var(--green-ink)' },
   blue: { background: 'var(--blue-tint)', color: 'var(--blue-ink)' },

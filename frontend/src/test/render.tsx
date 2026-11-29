@@ -13,11 +13,14 @@ function testClient() {
 }
 
 /** Renders the real route table at `path`, signed in with the given roles. */
-export function renderApp(path: string, opts: { roles?: AppRole[]; profile?: Partial<TokenProfile> } = {}) {
+export function renderApp(
+  path: string,
+  opts: { roles?: AppRole[]; profile?: Partial<TokenProfile>; clientId?: string; onRefresh?: () => Promise<boolean> } = {},
+) {
   const router = createMemoryRouter(appRoutes, { initialEntries: [path], future: routerFuture });
   const utils = render(
     <Providers client={testClient()}>
-      <StaticAuthProvider roles={opts.roles ?? ['donor']} profile={opts.profile}>
+      <StaticAuthProvider roles={opts.roles ?? ['donor']} profile={opts.profile} clientId={opts.clientId} onRefresh={opts.onRefresh}>
         <RouterProvider router={router} future={{ v7_startTransition: true }} />
       </StaticAuthProvider>
     </Providers>,

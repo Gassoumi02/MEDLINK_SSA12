@@ -32,9 +32,18 @@ export interface User {
   city: string | null;
   siteName: string | null;
   active: boolean;
+  /** Hospitals and pharmacies start PENDING_VERIFICATION until an admin approves them. Absent on older services = ACTIVE. */
+  status?: UserStatus;
+  /** Official registration / licence number of a hospital or pharmacy. */
+  licenseNumber?: string | null;
+  rejectionReason?: string | null;
+  verifiedAt?: Instant | null;
+  verifiedBy?: string | null;
   createdAt: Instant;
   updatedAt: Instant;
 }
+
+export type UserStatus = 'ACTIVE' | 'PENDING_VERIFICATION' | 'REJECTED';
 
 export interface UserInput {
   firstName: string;
@@ -48,6 +57,12 @@ export interface UserInput {
   address?: string | null;
   city?: string | null;
   siteName?: string | null;
+}
+
+/** POST /api/users/registrations: once per account. DONOR is active at once; HOSPITAL / PHARMACY wait for an admin. */
+export interface RegistrationInput extends UserInput {
+  role: 'DONOR' | 'HOSPITAL' | 'PHARMACY';
+  licenseNumber?: string | null;
 }
 
 export interface LatLng {

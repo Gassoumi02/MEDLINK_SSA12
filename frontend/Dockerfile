@@ -12,7 +12,9 @@ FROM nginx:alpine
 ENV API_URL=http://localhost:8080 \
     KEYCLOAK_URL=http://localhost:8180 \
     KEYCLOAK_REALM=medilink \
-    KEYCLOAK_CLIENT_ID=medilink-frontend
+    KEYCLOAK_CLIENT_ID=medilink-frontend \
+    KEYCLOAK_HOSPITAL_CLIENT_ID=medilink-hospital \
+    KEYCLOAK_PHARMACY_CLIENT_ID=medilink-pharmacy
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 # Scripts in /docker-entrypoint.d run before nginx starts (official image behaviour).
 COPY docker/40-medilink-env.sh /docker-entrypoint.d/40-medilink-env.sh

@@ -52,7 +52,7 @@ export function SlotGrid({
                   className={cn(
                     'flex h-[54px] flex-col items-center justify-center rounded-control transition-colors duration-150',
                     selected
-                      ? 'bg-[var(--blue-fill)] text-white shadow-[0_4px_14px_color-mix(in_srgb,var(--blue)_35%,transparent)]'
+                      ? 'bg-[var(--select-fill)] text-white shadow-[0_4px_14px_color-mix(in_srgb,var(--select-glow)_35%,transparent)]'
                       : full
                         ? 'cursor-not-allowed bg-fill text-label-3'
                         : 'bg-fill text-label hover:bg-[var(--fill-strong)]',

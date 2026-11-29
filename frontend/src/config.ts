@@ -7,6 +7,10 @@ export interface RuntimeEnv {
   KEYCLOAK_URL?: string;
   KEYCLOAK_REALM?: string;
   KEYCLOAK_CLIENT_ID?: string;
+  /** Public PKCE client whose registration page is themed for hospitals. Default medilink-hospital. */
+  KEYCLOAK_HOSPITAL_CLIENT_ID?: string;
+  /** Public PKCE client whose registration page is themed for pharmacies. Default medilink-pharmacy. */
+  KEYCLOAK_PHARMACY_CLIENT_ID?: string;
   /** Optional map tile URL templates (e.g. a keyed provider). Default: tile.openstreetmap.org. */
   MAP_TILES_LIGHT?: string;
   MAP_TILES_DARK?: string;
@@ -31,6 +35,10 @@ export const config = {
   keycloakUrl: (pick(runtime.KEYCLOAK_URL, import.meta.env.VITE_KEYCLOAK_URL) ?? 'http://localhost:8180').replace(/\/+$/, ''),
   keycloakRealm: pick(runtime.KEYCLOAK_REALM, import.meta.env.VITE_KEYCLOAK_REALM) ?? 'medilink',
   keycloakClientId: pick(runtime.KEYCLOAK_CLIENT_ID, import.meta.env.VITE_KEYCLOAK_CLIENT_ID) ?? 'medilink-frontend',
+  keycloakHospitalClientId:
+    pick(runtime.KEYCLOAK_HOSPITAL_CLIENT_ID, import.meta.env.VITE_KEYCLOAK_HOSPITAL_CLIENT_ID) ?? 'medilink-hospital',
+  keycloakPharmacyClientId:
+    pick(runtime.KEYCLOAK_PHARMACY_CLIENT_ID, import.meta.env.VITE_KEYCLOAK_PHARMACY_CLIENT_ID) ?? 'medilink-pharmacy',
   mapTilesLight: pick(runtime.MAP_TILES_LIGHT, import.meta.env.VITE_MAP_TILES_LIGHT) ?? OSM_TILES,
   mapTilesDark: pick(runtime.MAP_TILES_DARK, import.meta.env.VITE_MAP_TILES_DARK) ?? OSM_TILES,
 } as const;

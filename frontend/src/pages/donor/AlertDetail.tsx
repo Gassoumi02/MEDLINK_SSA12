@@ -116,7 +116,7 @@ function BookingSheet({
       size="sm"
       footer={
         !done && (
-          <Button size="lg" fullWidth tone="pink" loading={book.isPending} onClick={confirm} data-autofocus>
+          <Button size="lg" fullWidth tone="accent" loading={book.isPending} onClick={confirm} data-autofocus>
             Book this slot
           </Button>
         )
@@ -338,7 +338,7 @@ export function AlertDetail() {
                 <div className="mt-5">
                   <Button
                     size="lg"
-                    tone="pink"
+                    tone="accent"
                     variant={slot && !notEligible ? 'filled' : 'gray'}
                     fullWidth
                     disabled={!slot || !!notEligible}
@@ -364,7 +364,7 @@ export function AlertDetail() {
               transition={{ type: 'spring', stiffness: 380, damping: 32 }}
               className="fixed inset-x-4 bottom-[calc(62px+env(safe-area-inset-bottom))] z-30"
             >
-              <Button size="lg" tone="pink" fullWidth className="shadow-float" onClick={() => setSheet(true)}>
+              <Button size="lg" tone="accent" fullWidth className="shadow-float" onClick={() => setSheet(true)}>
                 Book {formatTime(slot.start)}, {dayPhrase(day)}
               </Button>
             </motion.div>

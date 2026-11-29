@@ -1,7 +1,7 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { http, isNotFound } from './http';
 import { qk } from './keys';
-import type { LatLng, Role, SiteCheck, User, UserInput } from './types';
+import type { LatLng, RegistrationInput, Role, SiteCheck, User, UserInput } from './types';
 
 export const usersApi = {
   me: () => http.get<User>('/api/users/me'),
@@ -12,7 +12,49 @@ export const usersApi = {
   updateLocation: (id: number, body: LatLng) => http.patch<User>(`/api/users/${id}/location`, body),
   deactivate: (id: number) => http.delete(`/api/users/${id}`),
   site: (id: number) => http.get<SiteCheck>(`/api/users/sites/${id}/exists`),
+  register: (body: RegistrationInput) => http.post<User>('/api/users/registrations', body),
+  pending: () => http.get<User[]>('/api/users/pending'),
+  approve: (id: number) => http.post<User>(`/api/users/${id}/approve`),
+  reject: (id: number, reason: string) => http.post<User>(`/api/users/${id}/reject`, { reason }),
 };
+
+/** Sign-up (any role): the answer becomes the profile, so the app moves on (donor home, or the pending screen). */
+export function useRegister() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: usersApi.register,
+    onSuccess: (user) => qc.setQueryData(qk.me, user),
+  });
+}
+
+/** Admin: hospitals and pharmacies waiting for verification (also drives the nav badge). */
+export const usePendingSites = (enabled = true) =>
+  useQuery({ queryKey: qk.pending, queryFn: usersApi.pending, enabled, refetchInterval: 60_000 });
+
+/**
+ * Approve or reject a pending site. Optimistic: the card leaves the queue at once and comes back if the
+ * call fails (the error toast says why).
+ */
+export function useVerifySite() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, decision, reason }: { id: number; decision: 'approve' | 'reject'; reason?: string }) =>
+      decision === 'approve' ? usersApi.approve(id) : usersApi.reject(id, reason ?? ''),
+    onMutate: async ({ id }) => {
+      await qc.cancelQueries({ queryKey: qk.pending });
+      const previous = qc.getQueryData<User[]>(qk.pending);
+      qc.setQueryData<User[]>(qk.pending, (list) => list?.filter((u) => u.id !== id));
+      return { previous };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.previous) qc.setQueryData(qk.pending, ctx.previous);
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: qk.pending });
+      void qc.invalidateQueries({ queryKey: ['users', 'list'] });
+    },
+  });
+}
 
 /**
  * The signed-in person's MediLink profile. A 404 means "no profile yet"

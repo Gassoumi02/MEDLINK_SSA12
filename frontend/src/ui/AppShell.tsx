@@ -113,10 +113,10 @@ function SidebarNav({ nav, onNavigate }: { nav: NavItem[]; onNavigate?: () => vo
               {isActive && (
                 <motion.span layoutId="sidebar-active" transition={spring} className="absolute inset-0 rounded-[8px] bg-[var(--fill-strong)]" />
               )}
-              <item.icon size={18} strokeWidth={2} className="relative" style={{ color: isActive ? 'var(--pink)' : 'var(--blue)' }} aria-hidden />
+              <item.icon size={18} strokeWidth={2} className="relative" style={{ color: isActive ? 'var(--accent)' : 'var(--blue)' }} aria-hidden />
               <span className="relative flex-1">{item.label}</span>
               {!!item.badge && (
-                <span className="tabular relative rounded-full bg-[var(--pink-fill)] px-1.5 text-[11px] font-semibold leading-[18px] text-white">{item.badge}</span>
+                <span className="tabular relative rounded-full bg-[var(--accent-fill)] px-1.5 text-[11px] font-semibold leading-[18px] text-white">{item.badge}</span>
               )}
             </>
           )}
@@ -194,7 +194,7 @@ function TabBar({ nav }: { nav: NavItem[] }) {
             to={item.to}
             end={item.end}
             className={({ isActive }) =>
-              cn('relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium', isActive ? 'text-[var(--pink-ink)]' : 'text-label-2')
+              cn('relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium', isActive ? 'text-[var(--accent-ink)]' : 'text-label-2')
             }
           >
             {({ isActive }) => (

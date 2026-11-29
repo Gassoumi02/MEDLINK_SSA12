@@ -60,7 +60,7 @@ export function HospitalDashboard() {
           </>
         }
         actions={
-          <Button tone="pink" icon={<Plus size={17} strokeWidth={2.5} />} onClick={() => setSheet(true)}>
+          <Button tone="accent" icon={<Plus size={17} strokeWidth={2.5} />} onClick={() => setSheet(true)}>
             <span className="hidden sm:inline">New need</span>
             <span className="sm:hidden">New</span>
           </Button>
@@ -105,7 +105,7 @@ export function HospitalDashboard() {
               title="No open need"
               message="Publish a need and compatible donors nearby get an alert."
               action={
-                <Button tone="pink" variant="tinted" size="sm" icon={<Plus size={14} />} onClick={() => setSheet(true)}>
+                <Button tone="accent" variant="tinted" size="sm" icon={<Plus size={14} />} onClick={() => setSheet(true)}>
                   New need
                 </Button>
               }

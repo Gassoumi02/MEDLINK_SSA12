@@ -66,7 +66,7 @@ export function PharmacyStock() {
         title="Stock"
         subtitle={me.siteName ?? undefined}
         actions={
-          <Link to="/pharmacy/surplus" aria-label="Declare surplus" className="inline-flex h-11 items-center gap-2 rounded-control px-5 text-[15px] font-semibold transition-[filter,transform] duration-150 hover:brightness-[1.06] active:scale-[0.97] active:brightness-95" style={{ background: 'var(--blue-tint)', color: 'var(--blue-ink)' }}>
+          <Link to="/pharmacy/surplus" aria-label="Declare surplus" className="inline-flex h-11 items-center gap-2 rounded-control px-5 text-[15px] font-semibold transition-[filter,transform] duration-150 hover:brightness-[.94] active:scale-[0.97] active:brightness-[.88]" style={{ background: 'var(--accent-tint)', color: 'var(--accent-ink)' }}>
             <HandHeart size={17} aria-hidden />
             <span className="hidden sm:inline">Declare surplus</span>
             <span className="sm:hidden">Surplus</span>
