@@ -27,13 +27,14 @@ Environment overrides: `MONGODB_URI`, `EUREKA_URL`, `KEYCLOAK_ISSUER_URI`, `KEYC
 | Method | Path | Who | Notes |
 | --- | --- | --- | --- |
 | POST | `/api/requests` | hospital, pharmacy, admin | 201 + `Location`. Site exists → `OPEN` with site name/position. `exists=false` → **400** `Site {id} not found`. User service down → **201 with `TO_VERIFY`** (no position) |
+| GET | `/api/public/needs/summary` | **anyone, no token** | anonymised summary for the welcome page (see below), cached 10 s |
 | GET | `/api/requests/urgent` | authenticated | `OPEN` requests, `CRITICAL` > `HIGH` > `NORMAL`, then oldest first |
 | GET | `/api/requests/{id}` | authenticated | full document (**for Matching**), 404 if unknown |
 | GET | `/api/requests/site/{siteId}` | authenticated | all requests of a site, newest first |
 | PATCH | `/api/requests/{id}/status` | hospital, pharmacy, admin | `{"status":"FULFILLED"}`. 409 if `OPEN` is asked for a request with no verified position (use `/verify`) |
 | POST | `/api/requests/{id}/verify` | hospital, pharmacy, admin | re-check a `TO_VERIFY` request: exists → `OPEN` + position; not found → `CANCELLED`; User still down → **503**, stays `TO_VERIFY`. 409 if not `TO_VERIFY` |
 
-No token → 401; a donor (or a token without role) on a write endpoint → 403.
+No token on `/api/requests/**` → 401 (`GET /api/public/**` is the only open API path; other methods on it → 401); a donor (or a token without role) on a write endpoint → 403.
 Errors use RFC 7807 `ProblemDetail` (`title`, `detail`, and `errors` per field for validation).
 
 Statuses: `OPEN`, `TO_VERIFY`, `FULFILLED`, `CANCELLED`. Urgency: `CRITICAL`, `HIGH`, `NORMAL`.
@@ -70,6 +71,25 @@ Unknown site (400):
 {"type":"about:blank","title":"User service unavailable","status":503,"detail":"Site 2 can't be verified now: user service unavailable, request ... stays TO_VERIFY"}
 ```
 
+### Public needs summary (welcome page)
+
+`GET /api/public/needs/summary`, no token (call it without an `Authorization` header: an invalid token is still 401):
+```json
+{"updatedAt":"2026-11-29T10:00:00Z","openNeeds":3,"byBloodGroup":{"O-":2,"A+":1},
+ "hospitals":[
+  {"siteName":"Hôpital Charles Nicolle","latitude":36.8024,"longitude":10.1625,
+   "needs":[{"bloodGroup":"O-","urgency":"CRITICAL","units":4}]},
+  {"siteName":"Hôpital Abderrahmen Mami","latitude":36.8625,"longitude":10.1956,
+   "needs":[{"bloodGroup":"O-","urgency":"HIGH","units":3},{"bloodGroup":"A+","urgency":"NORMAL","units":2}]}]}
+```
+- Only `OPEN` requests that have a position (`TO_VERIFY`, `FULFILLED`, `CANCELLED` and position-less ones are left out).
+- Only the public institution's name and position, and per need group, urgency and units. **Never** ids, site ids,
+  notes, deadlines, statuses or contacts.
+- `openNeeds` and `byBloodGroup` count needs (requests), not units; `byBloodGroup` is sorted by count.
+- Grouped by site. Sites: most urgent need first (`CRITICAL` > `HIGH` > `NORMAL`), then most units in total, then name.
+  Needs inside a site: urgency, then most units.
+- Computed at most once every 10 s (in-memory timestamped cache in `PublicNeedsService`); `Cache-Control: max-age=10, public`.
+
 ## Calls to the User service
 
 ```java
@@ -97,6 +117,9 @@ Site ids and positions match the User service demo data.
 `.\mvnw.cmd verify`:
 - `BloodRequestServiceTest`: business rules (OPEN / 400 / TO_VERIFY, urgent order, status, verify paths).
 - `BloodRequestControllerTest` (`@WebMvcTest`): 401 without token, 403 for donors, allowed roles, ProblemDetail errors.
+- `PublicNeedsServiceTest`: only OPEN with a position, grouping and sort, empty summary, 10 s cache (no second repository call, refresh after 10 s).
+- `PublicNeedsControllerTest` (`@WebMvcTest`, real service): 200 without token + spec JSON shape, no ids/notes in the JSON,
+  cache across two HTTP calls, `/api/requests/**` still 401, POST on the public path → 401.
 - `BloodRequestRepositoryTest` (`@DataMongoTest`): real embedded MongoDB, queries, demo data.
 - `UserServiceIntegrationTest` (`@SpringBootTest` + WireMock): User happy path + token relay, `exists=false` → 400,
   User 500 / connection reset / too slow / open circuit → `TO_VERIFY`, verify 503 then OPEN, verify → CANCELLED.
@@ -131,6 +154,10 @@ volumes:
           uri: lb://request-service
           predicates:
             - Path=/api/requests/**
+        - id: request-service-public      # open: permit GET /api/public/** in the gateway SecurityConfig
+          uri: lb://request-service
+          predicates:
+            - Path=/api/public/**
         - id: request-service-docs
           uri: lb://request-service
           predicates:
