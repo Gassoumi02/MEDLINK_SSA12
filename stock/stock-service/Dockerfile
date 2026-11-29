@@ -1,0 +1,15 @@
+# --- build ---
+FROM maven:3.9-eclipse-temurin-17 AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
+COPY src ./src
+RUN mvn -B -q package -DskipTests
+
+# --- run ---
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY --from=build /app/target/stock-service-*.jar app.jar
+EXPOSE 8084
+ENV SPRING_PROFILES_ACTIVE=docker
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
