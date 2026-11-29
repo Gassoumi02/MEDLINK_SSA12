@@ -15,18 +15,82 @@
 }
 
 /* ---------- tokens ---------- */
+/* Role palettes (ROLE-SIGNUP-SPEC.md, "Role themes"). template.ftl sets <html data-role="donor|hospital|pharmacy">
+ * from client.clientId. Only these --role-* primitives change per role; every other token is built from them.
+ * Hospital: the spec's #0E8A8A is 4.18:1 with white text, so white-text fills use #0A7878 (5.29:1) and
+ * #0E8A8A stays for non-text accents (checkbox, legend). */
+:root {
+  --role-hero: #2a0714;            /* Venous */
+  --role-hero-2: #3e0b1e;          /* Venous-2 */
+  --role-hero-rgb: 42, 7, 20;
+  --role-hero-2-rgb: 62, 11, 30;
+  --role-accent: #d3003f;          /* Arterial, non-text accent */
+  --role-fill: #d3003f;            /* white-text fill: primary button, avatar */
+  --role-fill-rgb: 211, 0, 63;
+  --role-glow: #ff375f;            /* Arterial-glow: hospitals, rings, routes */
+  --role-glow-rgb: 255, 55, 95;
+  --role-on-hero: #fff4f6;
+  --role-on-hero-2: rgba(255, 240, 243, 0.74);
+  --role-link-light: #c00d3e;
+  --role-link-dark: #ff6482;
+  --role-dark-bg: #170910;
+  --role-dark-label-2: #b4a9ae;
+  --role-dark-label-3: #8a7f84;
+  --role-mist-rgb: 255, 240, 243;  /* dark-scheme fills and separators */
+}
+html[data-role='hospital'] {
+  --role-hero: #062a2e;
+  --role-hero-2: #0b3d42;
+  --role-hero-rgb: 6, 42, 46;
+  --role-hero-2-rgb: 11, 61, 66;
+  --role-accent: #0e8a8a;
+  --role-fill: #0a7878;
+  --role-fill-rgb: 10, 120, 120;
+  --role-glow: #30c7c0;
+  --role-glow-rgb: 48, 199, 192;
+  --role-on-hero: #f0fbfa;
+  --role-on-hero-2: rgba(232, 250, 248, 0.74);
+  --role-link-light: #0a7373;
+  --role-link-dark: #30c7c0;
+  --role-dark-bg: #06171a;
+  --role-dark-label-2: #a2b6b7;
+  --role-dark-label-3: #7f9496;
+  --role-mist-rgb: 232, 250, 248;
+}
+html[data-role='pharmacy'] {
+  --role-hero: #08261a;
+  --role-hero-2: #0e3a27;
+  --role-hero-rgb: 8, 38, 26;
+  --role-hero-2-rgb: 14, 58, 39;
+  --role-accent: #0f7a47;
+  --role-fill: #0f7a47;
+  --role-fill-rgb: 15, 122, 71;
+  --role-glow: #34c77b;
+  --role-glow-rgb: 52, 199, 123;
+  --role-on-hero: #f1fbf5;
+  --role-on-hero-2: rgba(234, 250, 240, 0.74);
+  --role-link-light: #0c6b3e;
+  --role-link-dark: #34c77b;
+  --role-dark-bg: #07160f;
+  --role-dark-label-2: #a5b7ac;
+  --role-dark-label-3: #809388;
+  --role-mist-rgb: 234, 250, 240;
+}
+
 :root {
   color-scheme: light;
-  --venous: #2a0714;
-  --venous-2: #3e0b1e;
-  --arterial: #d3003f;
-  --arterial-glow: #ff375f;
+  --venous: var(--role-hero);
+  --venous-2: var(--role-hero-2);
+  --arterial: var(--role-fill);
+  --arterial-glow: var(--role-glow);
+  --accent: var(--role-accent);
   --oxygen: #0a84ff;
   --oxygen-light: #64d2ff;
   --plasma: #f5f6fa;
   --ink: #1d1d1f;
-  --on-plum: #fff4f6;
-  --on-plum-2: rgba(255, 240, 243, 0.74);
+  --on-plum: var(--role-on-hero);
+  --on-plum-2: var(--role-on-hero-2);
+  --accent-tint: rgba(var(--role-fill-rgb), 0.08);
 
   /* form panel, light */
   --bg: var(--plasma);
@@ -36,7 +100,7 @@
   --fill: rgba(120, 120, 128, 0.12);
   --fill-hover: rgba(120, 120, 128, 0.16);
   --separator: rgba(60, 60, 67, 0.14);
-  --link: #c00d3e;
+  --link: var(--role-link-light);
   --error: #c10012;
   --error-tint: rgba(255, 59, 48, 0.1);
   --info-tint: rgba(10, 132, 255, 0.1);
@@ -44,9 +108,10 @@
   --success-tint: rgba(52, 199, 89, 0.14);
   --success-ink: #1a7431;
   --primary: var(--arterial);
-  --secondary-bg: rgba(211, 0, 63, 0.08);
-  --secondary-bg-hover: rgba(211, 0, 63, 0.12);
+  --secondary-bg: rgba(var(--role-fill-rgb), 0.08);
+  --secondary-bg-hover: rgba(var(--role-fill-rgb), 0.12);
   --focus: 0 0 0 4px rgba(0, 122, 255, 0.35);
+  --focus-hero: 0 0 0 4px rgba(var(--role-glow-rgb), 0.35);
   --check-border: rgba(60, 60, 67, 0.36);
 
   --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -59,24 +124,25 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #170910;
+    --bg: var(--role-dark-bg);
     --label: #f5f5f7;
-    --label-2: #b4a9ae;
-    --label-3: #8a7f84;
-    --fill: rgba(255, 240, 243, 0.08);
-    --fill-hover: rgba(255, 240, 243, 0.11);
-    --separator: rgba(255, 240, 243, 0.12);
-    --link: #ff6482;
+    --label-2: var(--role-dark-label-2);
+    --label-3: var(--role-dark-label-3);
+    --fill: rgba(var(--role-mist-rgb), 0.08);
+    --fill-hover: rgba(var(--role-mist-rgb), 0.11);
+    --separator: rgba(var(--role-mist-rgb), 0.12);
+    --link: var(--role-link-dark);
+    --accent-tint: rgba(var(--role-glow-rgb), 0.12);
     --error: #ff6961;
     --error-tint: rgba(255, 69, 58, 0.14);
     --info-tint: rgba(100, 210, 255, 0.12);
     --info-ink: #64d2ff;
     --success-tint: rgba(48, 209, 88, 0.14);
     --success-ink: #30d158;
-    --secondary-bg: rgba(255, 55, 95, 0.15);
-    --secondary-bg-hover: rgba(255, 55, 95, 0.22);
-    --focus: 0 0 0 4px rgba(255, 55, 95, 0.35);
-    --check-border: rgba(255, 240, 243, 0.34);
+    --secondary-bg: rgba(var(--role-glow-rgb), 0.15);
+    --secondary-bg-hover: rgba(var(--role-glow-rgb), 0.22);
+    --focus: 0 0 0 4px rgba(var(--role-glow-rgb), 0.35);
+    --check-border: rgba(var(--role-mist-rgb), 0.34);
   }
 }
 
@@ -103,7 +169,7 @@ p { margin: 0; }
 a { color: var(--link); }
 :focus { outline: none; }
 :focus-visible { outline: none; box-shadow: var(--focus); }
-::selection { background: rgba(255, 55, 95, 0.22); }
+::selection { background: rgba(var(--role-glow-rgb), 0.22); }
 .ml-sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
@@ -129,7 +195,7 @@ a { color: var(--link); }
   isolation: isolate;
   color: var(--on-plum);
   background:
-    radial-gradient(ellipse 60% 52% at 62% 30%, var(--venous-2) 0%, rgba(62, 11, 30, 0) 100%),
+    radial-gradient(ellipse 60% 52% at 62% 30%, var(--venous-2) 0%, rgba(var(--role-hero-2-rgb), 0) 100%),
     var(--venous);
 }
 .ml-pulse {
@@ -147,7 +213,7 @@ a { color: var(--link); }
   position: absolute;
   inset: auto 0 0 0;
   height: 46%;
-  background: linear-gradient(to top, rgba(42, 7, 20, 0.92) 0%, rgba(42, 7, 20, 0.6) 45%, rgba(42, 7, 20, 0) 100%);
+  background: linear-gradient(to top, rgba(var(--role-hero-rgb), 0.92) 0%, rgba(var(--role-hero-rgb), 0.6) 45%, rgba(var(--role-hero-rgb), 0) 100%);
   z-index: 1;
   pointer-events: none;
 }
@@ -166,7 +232,7 @@ a { color: var(--link); }
   letter-spacing: -0.02em;
   color: var(--on-plum);
 }
-.ml-drop { display: block; }
+.ml-drop { display: block; color: var(--arterial-glow); }
 
 .ml-hero-copy {
   position: absolute;
@@ -188,6 +254,7 @@ a { color: var(--link); }
 .ml-hero-sub {
   margin-top: 16px;
   max-width: 27rem;
+  text-wrap: pretty;
   font-size: 17px;
   line-height: 24px;
   color: var(--on-plum-2);
@@ -205,7 +272,7 @@ a { color: var(--link); }
 }
 .ml-legend li { display: inline-flex; align-items: center; gap: 8px; }
 .ml-legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.ml-legend-hospital { background: var(--arterial-glow); box-shadow: 0 0 0 3px rgba(255, 55, 95, 0.22); }
+.ml-legend-hospital { background: var(--arterial-glow); box-shadow: 0 0 0 3px rgba(var(--role-glow-rgb), 0.22); }
 .ml-legend-donor { background: var(--oxygen-light); box-shadow: 0 0 0 3px rgba(100, 210, 255, 0.18); }
 
 .ml-main {
@@ -439,9 +506,9 @@ a { color: var(--link); }
 .ml-btn-primary {
   background: var(--primary);
   color: #fff;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 8px 20px -10px rgba(211, 0, 63, 0.7);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 8px 20px -10px rgba(var(--role-fill-rgb), 0.7);
 }
-.ml-btn-primary:hover { filter: brightness(1.06); }
+.ml-btn-primary:hover { filter: brightness(0.94); }
 .ml-btn-primary:focus-visible {
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, var(--focus);
 }
@@ -459,6 +526,7 @@ a { color: var(--link); }
 }
 .ml-footnote {
   margin-top: 20px;
+  text-wrap: pretty;
   font-size: 13px;
   line-height: 18px;
   color: var(--label-2);
@@ -472,6 +540,20 @@ a { color: var(--link); }
   font-size: 15px;
 }
 .ml-try-another { margin-top: 20px; text-align: center; }
+
+/* hospital / pharmacy register: the organisation is reviewed before it goes live */
+.ml-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--r-field);
+  background: var(--accent-tint);
+  color: var(--label);
+  font-size: 15px;
+  line-height: 20px;
+}
+.ml-note .ml-icon { flex: none; margin-top: 1px; color: var(--link); }
 
 /* ---------- alerts ---------- */
 .ml-alert {
@@ -546,7 +628,7 @@ a { color: var(--link); }
     margin: 0;
     border-radius: 0 0 var(--r-panel) var(--r-panel);
     background:
-      radial-gradient(ellipse 70% 120% at 50% 56%, var(--venous-2) 0%, rgba(62, 11, 30, 0) 100%),
+      radial-gradient(ellipse 70% 120% at 50% 56%, var(--venous-2) 0%, rgba(var(--role-hero-2-rgb), 0) 100%),
       var(--venous);
   }
   .ml-hero::after { display: none; }
@@ -581,5 +663,5 @@ a { color: var(--link); }
 
 /* Dark: a hairline keeps the plum hero from melting into the dark form panel. */
 @media (prefers-color-scheme: dark) {
-  .ml-hero { box-shadow: inset 0 0 0 1px rgba(255, 240, 243, 0.07); }
+  .ml-hero { box-shadow: inset 0 0 0 1px rgba(var(--role-mist-rgb), 0.07); }
 }

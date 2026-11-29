@@ -2,16 +2,38 @@
   MediLink login layout. Desktop: Venous hero with the pulse map on the left, the form on the right.
   Phone: the form, with the map as a short animated strip on top.
   Sections a page can fill: header, subtitle, show-username, form, socialProviders, info.
+  Role theme: the client the person came from picks the palette and copy (ROLE-SIGNUP-SPEC.md, "Role themes").
+  medilink-hospital -> hospital (teal), medilink-pharmacy -> pharmacy (green), anything else -> donor (plum).
+  Other templates read it as layout.mlRole and use the ml.<key>.<role> messages through layout.roleMsg.
 -->
+<#assign mlClientId = (client.clientId)!''>
+<#if mlClientId == 'medilink-hospital'>
+    <#assign mlRole = 'hospital'>
+<#elseif mlClientId == 'medilink-pharmacy'>
+    <#assign mlRole = 'pharmacy'>
+<#else>
+    <#assign mlRole = 'donor'>
+</#if>
+<#assign mlRoleColors = {
+    'donor':    {'hero': '#2A0714', 'glow': '#FF375F'},
+    'hospital': {'hero': '#062A2E', 'glow': '#30C7C0'},
+    'pharmacy': {'hero': '#08261A', 'glow': '#34C77B'}
+}>
+<#-- Message for the current role: "<key>.<role>" for hospital and pharmacy, "<key>" (the donor copy) otherwise. -->
+<#function roleMsg key>
+    <#if mlRole == 'donor'><#return msg(key)></#if>
+    <#return msg(key + "." + mlRole)>
+</#function>
+
 <#macro registrationLayout bodyClass="" displayInfo=false displayMessage=true displayRequiredFields=false>
 <!DOCTYPE html>
-<html lang="en" class="${properties.kcHtmlClass!}">
+<html lang="en" class="${properties.kcHtmlClass!}" data-role="${mlRole}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#2A0714">
+    <meta name="theme-color" content="${mlRoleColors[mlRole].hero}">
     <title>${msg("loginTitle",(realm.displayName!'MediLink'))}</title>
     <link rel="icon" type="image/svg+xml" href="${url.resourcesPath}/img/favicon.svg">
     <link rel="preload" href="${url.resourcesPath}/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -40,17 +62,17 @@
 <div class="${properties.kcLoginClass!}">
 
     <aside class="ml-hero" aria-label="MediLink">
-        <canvas class="ml-pulse" data-pulse-map="theme" aria-hidden="true"></canvas>
+        <canvas class="ml-pulse" data-pulse-map="theme" data-pulse-glow="${mlRoleColors[mlRole].glow}" aria-hidden="true"></canvas>
         <div class="ml-brand">
             <svg class="ml-drop" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2.5S5 10.3 5 15.2A7 7 0 0 0 19 15.2C19 10.3 12 2.5 12 2.5z" fill="#FF375F"/>
+                <path d="M12 2.5S5 10.3 5 15.2A7 7 0 0 0 19 15.2C19 10.3 12 2.5 12 2.5z" fill="currentColor"/>
                 <path d="M9.2 15.6a3 3 0 0 0 2.4 2.9" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round" fill="none"/>
             </svg>
             <span>MediLink</span>
         </div>
         <div class="ml-hero-copy">
-            <p class="ml-hero-title">${msg("ml.heroTitle")}</p>
-            <p class="ml-hero-sub">${msg("ml.heroSub")}</p>
+            <p class="ml-hero-title">${roleMsg("ml.heroTitle")}</p>
+            <p class="ml-hero-sub">${roleMsg("ml.heroSub")}</p>
             <ul class="ml-legend">
                 <li><span class="ml-legend-dot ml-legend-hospital" aria-hidden="true"></span>${msg("ml.legendHospital")}</li>
                 <li><span class="ml-legend-dot ml-legend-donor" aria-hidden="true"></span>${msg("ml.legendDonor")}</li>

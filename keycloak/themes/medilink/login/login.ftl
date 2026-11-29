@@ -65,11 +65,11 @@
             <div id="kc-registration-container">
                 <div id="kc-registration" class="ml-register-cta">
                     <span class="ml-muted">${msg("noAccount")}</span>
-                    <a tabindex="0" class="ml-btn ml-btn-secondary ml-btn-block" href="${url.registrationUrl}">${msg("doRegister")}</a>
+                    <a tabindex="0" class="ml-btn ml-btn-secondary ml-btn-block" href="${url.registrationUrl}">${layout.roleMsg("doRegister")}</a>
                 </div>
             </div>
         </#if>
-        <p class="ml-footnote">${msg("ml.footnote")}</p>
+        <p class="ml-footnote">${layout.roleMsg("ml.footnote")}</p>
     <#elseif section = "socialProviders">
         <#if realm.password && social?? && social.providers?has_content>
             <div id="kc-social-providers" class="ml-social-section">

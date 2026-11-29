@@ -7,7 +7,8 @@
  * layout 'theme' = 'hero' when the canvas is at least 300 px tall, otherwise 'strip'.
  *
  *   <canvas data-pulse-map="theme" aria-hidden="true"></canvas>   (auto-mounted)
- *   var map = MediLinkPulse.createPulseMap(canvas, { layout: 'hero' }); map.start(); ... map.destroy();
+ *   <canvas data-pulse-map="theme" data-pulse-glow="#30C7C0"></canvas>    (role colour for hospitals, rings, routes)
+ *   var map = MediLinkPulse.createPulseMap(canvas, { layout: 'hero', glow: '#30C7C0' }); map.start(); ... map.destroy();
  *
  * Canvas 2D, devicePixelRatio aware (capped), requestAnimationFrame capped at 30 fps, pauses while the tab is
  * hidden or the canvas is off-screen, follows its CSS size with a ResizeObserver. prefers-reduced-motion draws
@@ -122,8 +123,11 @@
       seed: options.seed != null ? options.seed : 20250614,
       cycleMs: options.cycleMs || 5500,
       maxFps: options.maxFps || 30,
-      maxDpr: options.maxDpr || 2
+      maxDpr: options.maxDpr || 2,
+      // Role colour for hospitals, rings and routes (theme: hospital teal, pharmacy green). Donors stay Oxygen blue.
+      glow: /^#[0-9a-f]{6}$/i.test(options.glow || '') ? options.glow : brand.arterialGlow
     };
+    var glowRgb = [1, 3, 5].map(function (i) { return parseInt(opts.glow.slice(i, i + 2), 16); }).join(',');
     var ctx = canvas.getContext('2d');
     canvas.style.pointerEvents = 'none';
     canvas.setAttribute('aria-hidden', 'true');
@@ -267,9 +271,9 @@
       var g = glow.getContext('2d');
       if (g) {
         var grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-        grad.addColorStop(0, 'rgba(255,55,95,.55)');
-        grad.addColorStop(0.35, 'rgba(255,55,95,.18)');
-        grad.addColorStop(1, 'rgba(255,55,95,0)');
+        grad.addColorStop(0, 'rgba(' + glowRgb + ',.55)');
+        grad.addColorStop(0.35, 'rgba(' + glowRgb + ',.18)');
+        grad.addColorStop(1, 'rgba(' + glowRgb + ',0)');
         g.fillStyle = grad;
         g.fillRect(0, 0, size, size);
       } else {
@@ -331,7 +335,7 @@
         var rp = still ? 0.72 : tau / T.ring;
         if (rp > 0 && rp < 1) {
           ctx.globalAlpha = still ? 0.42 : 0.9 * Math.pow(1 - rp, 1.3);
-          ctx.strokeStyle = brand.arterialGlow;
+          ctx.strokeStyle = opts.glow;
           ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.arc(h.x, h.y, ring * easeOut(rp), 0, Math.PI * 2);
@@ -347,7 +351,7 @@
           if (p <= 0 || fade <= 0) return;
           var grad = ctx.createLinearGradient(dn.x, dn.y, h.x, h.y);
           grad.addColorStop(0, brand.oxygenLight);
-          grad.addColorStop(1, brand.arterialGlow);
+          grad.addColorStop(1, opts.glow);
           ctx.strokeStyle = grad;
           ctx.globalAlpha = 0.95 * fade;
           ctx.beginPath();
@@ -374,14 +378,14 @@
         }
         if (flash > 0.01) {
           ctx.globalAlpha = 0.6 * flash;
-          ctx.strokeStyle = brand.arterialGlow;
+          ctx.strokeStyle = opts.glow;
           ctx.lineWidth = 1.25;
           ctx.beginPath();
           ctx.arc(ho.x, ho.y, (8 + 10 * (1 - flash)) * beat, 0, Math.PI * 2);
           ctx.stroke();
         }
         ctx.globalAlpha = 1;
-        ctx.fillStyle = brand.arterialGlow;
+        ctx.fillStyle = opts.glow;
         ctx.beginPath();
         ctx.arc(ho.x, ho.y, 5 * beat * Math.max(scale, 0.8), 0, Math.PI * 2);
         ctx.fill();
@@ -451,7 +455,10 @@
   function auto() {
     var nodes = document.querySelectorAll('canvas[data-pulse-map]');
     for (var i = 0; i < nodes.length; i++) {
-      createPulseMap(nodes[i], { layout: nodes[i].getAttribute('data-pulse-map') || 'theme' }).start();
+      createPulseMap(nodes[i], {
+        layout: nodes[i].getAttribute('data-pulse-map') || 'theme',
+        glow: nodes[i].getAttribute('data-pulse-glow') || undefined
+      }).start();
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto);

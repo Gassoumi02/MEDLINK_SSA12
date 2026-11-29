@@ -54,9 +54,9 @@
 
 <@layout.registrationLayout displayMessage=messagesPerField.exists('global'); section>
     <#if section = "header">
-        <#if messageHeader??>${kcSanitize(msg("${messageHeader}"))?no_esc}<#else>${msg("registerTitle")}</#if>
+        <#if messageHeader??>${kcSanitize(msg("${messageHeader}"))?no_esc}<#else>${layout.roleMsg("registerTitle")}</#if>
     <#elseif section = "subtitle">
-        ${msg("ml.registerSub")}
+        ${layout.roleMsg("ml.registerSub")}
     <#elseif section = "form">
         <form id="kc-register-form" class="ml-form" action="${url.registrationAction}" method="post" novalidate
               data-msg-required="${msg('ml.clientHintRequired')}"
@@ -72,7 +72,7 @@
             </#if>
 
             <#if attrs.email??>
-                <@textField name="email" label=msg("email") type="email" autocomplete="email" inputmode="email" hint=msg("ml.hintEmail") />
+                <@textField name="email" label=msg("email") type="email" autocomplete="email" inputmode="email" hint=layout.roleMsg("ml.hintEmail") />
             </#if>
 
             <#if attrs.username?? && !realm.registrationEmailAsUsername>
@@ -99,14 +99,21 @@
                 </div>
             </#if>
 
+            <#if layout.mlRole != 'donor'>
+                <p class="ml-note" id="ml-review-note">
+                    <span class="ml-icon ml-icon-info" aria-hidden="true"></span>
+                    <span>${msg("ml.reviewNote")}</span>
+                </p>
+            </#if>
+
             <div id="kc-form-buttons" class="ml-actions">
                 <#if recaptchaRequired?? && !(recaptchaVisible!false)>
                     <script>
                         function onSubmitRecaptcha(token) { document.getElementById("kc-register-form").requestSubmit(); }
                     </script>
-                    <button class="ml-btn ml-btn-primary ml-btn-block g-recaptcha" data-sitekey="${recaptchaSiteKey}" data-callback="onSubmitRecaptcha" data-action="${recaptchaAction}" type="submit">${msg("doRegister")}</button>
+                    <button class="ml-btn ml-btn-primary ml-btn-block g-recaptcha" data-sitekey="${recaptchaSiteKey}" data-callback="onSubmitRecaptcha" data-action="${recaptchaAction}" type="submit">${layout.roleMsg("doRegister")}</button>
                 <#else>
-                    <input class="ml-btn ml-btn-primary ml-btn-block" type="submit" value="${msg("doRegister")}"/>
+                    <input class="ml-btn ml-btn-primary ml-btn-block" type="submit" value="${layout.roleMsg("doRegister")}"/>
                 </#if>
             </div>
 
