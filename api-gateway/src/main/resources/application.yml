@@ -39,6 +39,11 @@ spring:
           uri: ${medilink.services.request-service}
           predicates:
             - Path=/api/requests/**
+        # Public, anonymised welcome-page data (GET /api/public/needs/summary), no token
+        - id: request-service-public
+          uri: ${medilink.services.request-service}
+          predicates:
+            - Path=/api/public/**
         - id: appointment-service
           uri: ${medilink.services.appointment-service}
           predicates:
