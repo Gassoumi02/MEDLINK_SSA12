@@ -3,7 +3,7 @@ import { RotateCw, ShieldAlert } from 'lucide-react';
 import { configureHttp } from '@/api/http';
 import { BrandMark, Button } from '@/ui';
 import { AuthContext, type AuthState, type TokenProfile } from './AuthContext';
-import { authStateFromKeycloak, initKeycloak, keycloak, login, register } from './keycloak';
+import { authStateFromKeycloak, getKeycloak, initKeycloak, login, registerAs } from './keycloak';
 import type { AppRole } from './roles';
 import { Welcome } from './Welcome';
 
@@ -41,7 +41,8 @@ export function KeycloakAuthProvider({ children }: { children: ReactNode }) {
           return;
         }
         const auth = authStateFromKeycloak();
-        configureHttp({ getToken: auth.getToken, onUnauthorized: () => keycloak.updateToken(-1).catch(() => keycloak.login()) });
+        const keycloak = getKeycloak();
+        configureHttp({ getToken: auth.getToken, onUnauthorized: () => keycloak.updateToken(-1).catch(() => login()) });
         keycloak.onAuthRefreshSuccess = () => setState(authStateFromKeycloak());
         setState(auth);
       })
@@ -64,7 +65,7 @@ export function KeycloakAuthProvider({ children }: { children: ReactNode }) {
       </Splash>
     );
   }
-  if (anonymous) return <Welcome onRegister={register} onLogin={login} />;
+  if (anonymous) return <Welcome onRegister={(role) => void registerAs(role)} onLogin={() => void login()} />;
   if (!state) return <Splash />;
   return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>;
 }
@@ -75,12 +76,17 @@ export function StaticAuthProvider({
   profile,
   token = 'test-token',
   onLogout,
+  clientId,
+  onRefresh,
   children,
 }: {
   roles?: AppRole[];
   profile?: Partial<TokenProfile>;
   token?: string;
   onLogout?: () => void;
+  /** The token's `azp` (which Keycloak client signed the person in). */
+  clientId?: string;
+  onRefresh?: () => Promise<boolean>;
   children: ReactNode;
 }) {
   const value = useMemo<AuthState>(() => {
@@ -90,9 +96,11 @@ export function StaticAuthProvider({
       profile: { sub: 'donor', username: 'donor', givenName: 'Amira', familyName: 'Trabelsi', email: 'amira.trabelsi@example.com', ...profile },
       roles,
       hasRole: (...r) => r.some((x) => roles.includes(x)),
+      clientId,
+      refresh: onRefresh ?? (async () => true),
       getToken,
       logout: onLogout ?? (() => {}),
     };
-  }, [roles, profile, token, onLogout]);
+  }, [roles, profile, token, onLogout, clientId, onRefresh]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
