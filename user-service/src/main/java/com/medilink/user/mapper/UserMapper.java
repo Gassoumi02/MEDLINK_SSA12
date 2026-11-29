@@ -37,6 +37,8 @@ public final class UserMapper {
         return new UserResponse(u.getId(), u.getKeycloakId(), u.getFirstName(), u.getLastName(),
                 u.getEmail(), u.getPhone(), u.getRole(), u.getBloodGroup(), u.getLatitude(),
                 u.getLongitude(), u.getAddress(), u.getCity(), u.getSiteName(), u.isActive(),
+                u.getStatus(), u.getLicenseNumber(), u.getRejectionReason(), u.getVerifiedAt(),
+                u.getVerifiedBy(), u.isKeycloakSyncPending(),
                 u.getCreatedAt(), u.getUpdatedAt());
     }
 

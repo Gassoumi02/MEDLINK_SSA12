@@ -4,7 +4,7 @@ import com.medilink.user.model.Role;
 
 /**
  * Answer to "does this hospital / pharmacy exist?", used by the Request service.
- * exists is true only for an active user whose role is HOSPITAL or PHARMACY.
+ * exists is true only for an active, verified (status ACTIVE) user whose role is HOSPITAL or PHARMACY.
  */
 public record SiteCheckResponse(
         Long id,

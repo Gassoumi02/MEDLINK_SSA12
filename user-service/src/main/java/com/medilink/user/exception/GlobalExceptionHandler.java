@@ -25,6 +25,21 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.CONFLICT, "Duplicate email", ex.getMessage());
     }
 
+    @ExceptionHandler(AlreadyRegisteredException.class)
+    public ProblemDetail alreadyRegistered(AlreadyRegisteredException ex) {
+        return problem(HttpStatus.CONFLICT, "Already registered", ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidStatusException.class)
+    public ProblemDetail invalidStatus(InvalidStatusException ex) {
+        return problem(HttpStatus.CONFLICT, "Invalid status", ex.getMessage());
+    }
+
+    @ExceptionHandler(KeycloakUnavailableException.class)
+    public ProblemDetail keycloakUnavailable(KeycloakUnavailableException ex) {
+        return problem(HttpStatus.SERVICE_UNAVAILABLE, "Keycloak unavailable", ex.getMessage());
+    }
+
     @ExceptionHandler(InvalidUserException.class)
     public ProblemDetail invalid(InvalidUserException ex) {
         return problem(HttpStatus.BAD_REQUEST, "Invalid user", ex.getMessage());
