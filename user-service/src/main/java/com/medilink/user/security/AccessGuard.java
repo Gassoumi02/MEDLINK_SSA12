@@ -47,6 +47,16 @@ public class AccessGuard {
         return Optional.empty();
     }
 
+    /** Who the caller is, for audit fields: the token's preferred_username, else its sub. */
+    public Optional<String> currentUsername() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof Jwt jwt) {
+            String username = jwt.getClaimAsString("preferred_username");
+            return Optional.ofNullable(username != null && !username.isBlank() ? username : jwt.getSubject());
+        }
+        return Optional.empty();
+    }
+
     public void checkOwnerOrAdmin(User target) {
         if (isAdmin()) {
             return;

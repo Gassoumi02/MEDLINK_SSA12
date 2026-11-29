@@ -59,21 +59,23 @@ public class UserService {
         return users.stream().map(UserMapper::toResponse).toList();
     }
 
-    /** Active donors, optionally restricted to some blood groups. Used by Matching. */
+    /** Active (and verified) donors, optionally restricted to some blood groups. Used by Matching. */
     public List<DonorResponse> findDonors(Collection<BloodGroup> bloodGroups) {
         List<User> donors = (bloodGroups == null || bloodGroups.isEmpty())
                 ? repository.findByRoleAndActiveTrue(Role.DONOR)
                 : repository.findByRoleAndBloodGroupInAndActiveTrue(Role.DONOR, bloodGroups);
         return donors.stream()
+                .filter(User::isVerified)
                 .filter(u -> u.getLatitude() != null && u.getLongitude() != null)
                 .map(UserMapper::toDonor)
                 .toList();
     }
 
-    /** Does an active hospital or pharmacy exist with this id? Used by Request. */
+    /** Does an active, verified hospital or pharmacy exist with this id? Used by Request. A pending site is "not found". */
     public SiteCheckResponse checkSite(Long id) {
         return repository.findById(id)
                 .filter(User::isActive)
+                .filter(User::isVerified)
                 .filter(u -> u.getRole().isSite())
                 .map(UserMapper::toSiteCheck)
                 .orElseGet(() -> SiteCheckResponse.notFound(id));
