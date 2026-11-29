@@ -14,3 +14,6 @@ eureka:
 medilink:
   demo-data:
     enabled: false
+  keycloak:
+    admin:
+      enabled: false
