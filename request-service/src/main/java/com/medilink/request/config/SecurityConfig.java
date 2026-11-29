@@ -49,6 +49,8 @@ public class SecurityConfig {
 
         http.authorizeHttpRequests(a -> a
                         .requestMatchers(PUBLIC).permitAll()
+                        // anonymised welcome-page data (PublicNeedsController), read-only
+                        .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/requests", "/api/requests/*/verify")
                         .hasAnyRole(SITE_ROLES)
                         .requestMatchers(HttpMethod.PATCH, "/api/requests/*/status").hasAnyRole(SITE_ROLES)
