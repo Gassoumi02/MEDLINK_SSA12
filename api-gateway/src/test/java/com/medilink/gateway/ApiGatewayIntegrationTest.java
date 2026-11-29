@@ -114,6 +114,63 @@ class ApiGatewayIntegrationTest {
         downstream.verify(0, getRequestedFor(urlPathEqualTo("/api/requests/urgent")));
     }
 
+    // ---------- public welcome-page data ----------
+
+    @Test
+    void publicNeedsSummaryWithoutTokenIsForwardedToRequestService() {
+        downstream.stubFor(get(urlEqualTo("/api/public/needs/summary"))
+                .willReturn(okJson("{\"openNeeds\":1,\"hospitals\":[{\"siteName\":\"Hôpital Charles Nicolle\"}]}")
+                        .withHeader(HttpHeaders.CACHE_CONTROL, "max-age=10, public")));
+
+        client.get().uri("/api/public/needs/summary")
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().valueEquals(HttpHeaders.CACHE_CONTROL, "max-age=10, public")
+                .expectBody()
+                .jsonPath("$.openNeeds").isEqualTo(1)
+                .jsonPath("$.hospitals[0].siteName").isEqualTo("Hôpital Charles Nicolle");
+
+        downstream.verify(1, getRequestedFor(urlEqualTo("/api/public/needs/summary"))
+                .withoutHeader(HttpHeaders.AUTHORIZATION));
+    }
+
+    @Test
+    void publicNeedsSummaryCorsPreflightAndSimpleGetFromFrontend() {
+        client.options().uri("/api/public/needs/summary")
+                .header(HttpHeaders.ORIGIN, "http://localhost:5173")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5173")
+                .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_MAX_AGE, "3600");
+        downstream.verify(0, WireMock.anyRequestedFor(WireMock.anyUrl()));
+
+        downstream.stubFor(get(urlEqualTo("/api/public/needs/summary")).willReturn(okJson("{\"openNeeds\":0}")));
+        client.get().uri("/api/public/needs/summary")
+                .header(HttpHeaders.ORIGIN, "http://localhost:3000")
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:3000");
+    }
+
+    @Test
+    void publicNeedsSummaryPreflightFromUnknownOriginIsRejected() {
+        client.options().uri("/api/public/needs/summary")
+                .header(HttpHeaders.ORIGIN, "http://evil.example")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    void publicPathIsReadOnlyAndRequestsStillNeedAToken() {
+        client.post().uri("/api/public/needs/summary").exchange().expectStatus().isUnauthorized();
+        client.get().uri("/api/requests/urgent").exchange().expectStatus().isUnauthorized();
+        client.get().uri("/api/requests/demo-o-neg-charles-nicolle").exchange().expectStatus().isUnauthorized();
+
+        downstream.verify(0, WireMock.anyRequestedFor(WireMock.anyUrl()));
+    }
+
     @Test
     void apiWithInvalidTokenIs401() {
         client.get().uri("/api/users/me")
