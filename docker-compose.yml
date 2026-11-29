@@ -143,7 +143,13 @@ services:
   # ---------- microservices ----------
   user-service:
     build: ./user-service
-    environment: *service-env
+    environment:
+      <<: *service-env
+      # Keycloak admin API (approve/reject hospital and pharmacy sign-ups), client credentials of `user-service`.
+      KEYCLOAK_ADMIN_URL: http://keycloak:8080
+      KEYCLOAK_ADMIN_REALM: medilink
+      KEYCLOAK_ADMIN_CLIENT_ID: user-service
+      KEYCLOAK_ADMIN_CLIENT_SECRET: user-service-secret
     ports: ["8081:8081"]
     depends_on:
       <<: *service-deps
