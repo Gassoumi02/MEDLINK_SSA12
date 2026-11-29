@@ -118,9 +118,93 @@
   --form-cell: #2c2c2e;
 }
 
+/* ---------- Role accent (ROLE-SIGNUP-SPEC) ----------
+ * <html data-role="donor|hospital|pharmacy|admin"> picks a palette; the theme blocks below pick its light or
+ * dark half. The shell, primary buttons, selected nav, progress bars and focus ring use --accent*.
+ * Blood red stays semantic (blood groups, CRITICAL) and never follows the role.
+ * Contrast (checked in src/brand/roles.test.ts): white on --accent-fill >= 5.1:1, --accent-ink on its tint >= 4.6:1.
+ * Donor is the default and keeps arterial pink with the blue focus ring it always had (a pink ring reads as an error). */
+:root,
+[data-role='donor'] {
+  --accent-l: #ff2d55;
+  --accent-fill-l: #d3003f;
+  --accent-ink-l: #c00d3e;
+  --accent-d: #ff375f;
+  --accent-fill-d: #d0104a;
+  --accent-ink-d: #ff6482;
+  --focus-ring-l: rgba(0, 122, 255, 0.35);
+  --focus-ring-d: rgba(10, 132, 255, 0.35);
+}
+[data-role='hospital'] {
+  --accent-l: #0e8a8a;
+  --accent-fill-l: #0a7878;
+  --accent-ink-l: #0a6b6b;
+  --accent-d: #30c7c0;
+  --accent-fill-d: #0a7878;
+  --accent-ink-d: #4fd6cf;
+  --focus-ring-l: rgba(10, 120, 120, 0.4);
+  --focus-ring-d: rgba(48, 199, 192, 0.4);
+}
+[data-role='pharmacy'] {
+  --accent-l: #13854f;
+  --accent-fill-l: #0f7a47;
+  --accent-ink-l: #0c6b3e;
+  --accent-d: #34c77b;
+  --accent-fill-d: #0f7a47;
+  --accent-ink-d: #4cd68c;
+  --focus-ring-l: rgba(19, 133, 79, 0.4);
+  --focus-ring-d: rgba(52, 199, 123, 0.4);
+}
+[data-role='admin'] {
+  --accent-l: #4f46e5;
+  --accent-fill-l: #4f46e5;
+  --accent-ink-l: #4338ca;
+  --accent-d: #8b85ff;
+  --accent-fill-d: #4f46e5;
+  --accent-ink-d: #a5a0ff;
+  --focus-ring-l: rgba(79, 70, 229, 0.38);
+  --focus-ring-d: rgba(139, 133, 255, 0.45);
+}
+:root,
+[data-theme='light'] {
+  --accent: var(--accent-l);
+  --accent-fill: var(--accent-fill-l);
+  --accent-ink: var(--accent-ink-l);
+  --focus-ring: var(--focus-ring-l);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --accent: var(--accent-d);
+    --accent-fill: var(--accent-fill-d);
+    --accent-ink: var(--accent-ink-d);
+    --focus-ring: var(--focus-ring-d);
+  }
+}
+[data-theme='dark'] {
+  --accent: var(--accent-d);
+  --accent-fill: var(--accent-fill-d);
+  --accent-ink: var(--accent-ink-d);
+  --focus-ring: var(--focus-ring-d);
+}
+
+/* Selected chips and tiles that aren't blood groups (slots, days, dates): the system blue for donors, as before,
+ * the role accent for sites and admins. */
+:root,
+[data-role='donor'] {
+  --select-fill: var(--blue-fill);
+  --select-glow: var(--blue);
+}
+[data-role='hospital'],
+[data-role='pharmacy'],
+[data-role='admin'] {
+  --select-fill: var(--accent-fill);
+  --select-glow: var(--accent);
+}
+
 /* Derived tints (re-evaluated per theme because they reference the tokens) */
 :root,
 [data-theme] {
+  --accent-tint: color-mix(in srgb, var(--accent) 14%, transparent);
   --blue-tint: color-mix(in srgb, var(--blue) 14%, transparent);
   --red-tint: color-mix(in srgb, var(--red) 14%, transparent);
   --pink-tint: color-mix(in srgb, var(--pink) 14%, transparent);
@@ -166,7 +250,7 @@
   }
   :focus-visible {
     outline: none;
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 35%, transparent);
+    box-shadow: 0 0 0 4px var(--focus-ring);
   }
   ::selection {
     background: color-mix(in srgb, var(--blue) 25%, transparent);
