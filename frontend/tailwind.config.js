@@ -25,6 +25,10 @@ export default {
         'green-tint': v('green-tint'),
         'orange-tint': v('orange-tint'),
         'indigo-tint': v('indigo-tint'),
+        accent: v('accent'),
+        'accent-fill': v('accent-fill'),
+        'accent-ink': v('accent-ink'),
+        'accent-tint': v('accent-tint'),
       },
       fontFamily: {
         sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', '"Inter Variable"', 'Inter', '"Segoe UI"', 'system-ui', 'sans-serif'],
@@ -42,7 +46,7 @@ export default {
       boxShadow: {
         card: 'var(--shadow-card)',
         float: 'var(--shadow-float)',
-        focus: '0 0 0 4px color-mix(in srgb, var(--blue) 35%, transparent)',
+        focus: '0 0 0 4px var(--focus-ring)',
       },
       maxWidth: { content: '1100px' },
       transitionTimingFunction: { apple: 'cubic-bezier(0.25, 0.1, 0.25, 1)' },
