@@ -13,9 +13,11 @@ import { HospitalStock } from '@/pages/hospital/Stock';
 import { PharmacyMarket, PharmacyNeeds, PharmacyStock, PharmacySurplus } from '@/pages/pharmacy/Pharmacy';
 import { AdminUsers } from '@/pages/admin/Users';
 import { AdminPlatform } from '@/pages/admin/Platform';
+import { AdminPending } from '@/pages/admin/Pending';
 import { NotFound } from '@/pages/shared/NotFound';
 import { EmptyState } from '@/ui';
 import { RoleLayout } from './RoleLayout';
+import { AccountGate } from './AccountGate';
 
 /** "/" sends each person to their role's area. */
 function RoleRedirect() {
@@ -31,10 +33,8 @@ function RoleRedirect() {
   return <Navigate to={roleHome[role]} replace />;
 }
 
-/**
- * Route table. Each role area is `RoleLayout` (guard + shell + profile) with child pages.
- */
-export const appRoutes: RouteObject[] = [
+/** Each role area is `RoleLayout` (guard + shell + profile) with child pages. */
+const roleAreas: RouteObject[] = [
   { path: '/', element: <RoleRedirect /> },
   {
     path: '/donor',
@@ -74,11 +74,16 @@ export const appRoutes: RouteObject[] = [
     element: <RoleLayout role="admin" />,
     children: [
       { index: true, element: <AdminUsers /> },
+      { path: 'pending', element: <AdminPending /> },
       { path: 'platform', element: <AdminPlatform /> },
     ],
   },
-  { path: '*', element: <NotFound /> },
 ];
+
+/**
+ * Route table. `AccountGate` first (pending / rejected sites and site onboarding), then each role area.
+ */
+export const appRoutes: RouteObject[] = [{ element: <AccountGate />, children: roleAreas }, { path: '*', element: <NotFound /> }];
 
 /** Opt in to the React Router v7 behaviours now (also silences the upgrade warnings). */
 export const routerFuture = {

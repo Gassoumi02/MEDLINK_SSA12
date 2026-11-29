@@ -1,5 +1,6 @@
 import {
   Activity,
+  BadgeCheck,
   Bell,
   CalendarDays,
   ClipboardList,
@@ -39,6 +40,7 @@ export const navByRole: Record<AppRole, NavItem[]> = {
   ],
   admin: [
     { to: '/admin', label: 'Users', icon: Users, end: true },
+    { to: '/admin/pending', label: 'Pending sites', icon: BadgeCheck },
     { to: '/admin/platform', label: 'Platform', icon: Activity },
   ],
 };
