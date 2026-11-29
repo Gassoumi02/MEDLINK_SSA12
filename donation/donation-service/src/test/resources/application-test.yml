@@ -1,0 +1,17 @@
+eureka:
+  client:
+    enabled: false
+
+management:
+  health:
+    elasticsearch:
+      enabled: false
+
+medilink:
+  store: memory
+  scheduling:
+    enabled: false
+  demo-data:
+    enabled: false
+  service-auth:
+    enabled: false
