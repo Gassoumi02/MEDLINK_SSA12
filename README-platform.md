@@ -7,7 +7,8 @@ CI and the demo script. The project overview is in [README.md](README.md).
 |---|---|
 | Service registry (port 8761) | [`eureka-server/`](eureka-server/README.md) |
 | Keycloak realm `medilink` (roles, test users, clients) | [`keycloak/`](keycloak/README.md) |
-| Login theme `medilink` (sign in, create account, password reset) | [`keycloak/themes/medilink/login/`](keycloak/README.md#login-theme-medilink) |
+| Login theme `medilink` (sign in, create account, password reset; donor / hospital / pharmacy palettes by client) | [`keycloak/themes/medilink/login/`](keycloak/README.md#login-theme-medilink) |
+| Sign-up clients `medilink-hospital`, `medilink-pharmacy`; admin client `user-service` | [`keycloak/`](keycloak/README.md#clients) |
 | Whole stack | `docker-compose.yml` (monorepo layout) + `docker-compose.local.yml` (sibling `medlink-*` folders) |
 | CI | `.github/workflows/ci.yml` |
 | Scripts | `scripts/up.sh`, `scripts/status.sh`, `scripts/demo.sh` |
@@ -28,6 +29,9 @@ CI and the demo script. The project overview is in [README.md](README.md).
 | `matching-service` + `redis-matching` | 8086 | same |
 
 Every Java container runs with `SPRING_PROFILES_ACTIVE=docker` and `JAVA_TOOL_OPTIONS=-Xmx256m -XX:+UseSerialGC`.
+`user-service` also gets `KEYCLOAK_ADMIN_URL=http://keycloak:8080`, `KEYCLOAK_ADMIN_REALM=medilink`,
+`KEYCLOAK_ADMIN_CLIENT_ID=user-service` and `KEYCLOAK_ADMIN_CLIENT_SECRET=user-service-secret` for its Keycloak admin calls
+(approving hospital and pharmacy sign-ups).
 Elasticsearch and Neo4j heaps are capped at 512m. Plan on about 7 to 8 GB of RAM for Docker (WSL).
 Every container has a healthcheck: actuator `/actuator/health` for the Spring apps, `/health/ready` for Keycloak.
 The databases are not published on the host.
@@ -79,6 +83,11 @@ The e2e stack (`medlink-e2e`) publishes the same ports, so stop it first.
 | `pharmacy` | pharmacy | Pharmacie Centrale (site 4) |
 | `donor` | donor | Amira Trabelsi, O- (donor 5) |
 | `newdonor` | donor | no profile yet: the app asks them to register |
+
+Sign-up: donors register through `medilink-frontend` (plum pages), hospitals through `medilink-hospital` (teal), pharmacies
+through `medilink-pharmacy` (green). Hospital and pharmacy accounts wait for an admin's approval. After editing
+`keycloak/medilink-realm.json`, recreate only Keycloak:
+`docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --no-deps --force-recreate keycloak`.
 
 To get a token for curl:
 
