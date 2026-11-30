@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  java:
+    name: verify ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - eureka-server
+          - api-gateway
+          - user-service
+          - request-service
+          - appointment-service
+          - stock-service
+          - donation-service
+          - matching-service
+    defaults:
+      run:
+        working-directory: Backend/${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # A project folder that is not in this branch yet is skipped (the job stays green).
+      - name: Skip ${{ matrix.project }} (folder not in this branch)
+        if: hashFiles(format('Backend/{0}/pom.xml', matrix.project)) == ''
+        working-directory: .
+        run: echo "::notice::${{ matrix.project }}/pom.xml not found, skipped"
+
+      - name: Set up Temurin 17 with Maven cache
+        if: hashFiles(format('Backend/{0}/pom.xml', matrix.project)) != ''
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: Backend/${{ matrix.project }}/pom.xml
+
+      # request-service downloads MongoDB 7 (Flapdoodle) on its first test run: cache it.
+      - name: Cache embedded MongoDB
+        if: matrix.project == 'request-service' && hashFiles('Backend/request-service/pom.xml') != ''
+        uses: actions/cache@v4
+        with:
+          path: ~/.embedmongo
+          key: embedmongo-${{ runner.os }}-7.0
+
+      - name: mvn -B verify
+        if: hashFiles(format('Backend/{0}/pom.xml', matrix.project)) != ''
+        run: mvn -B -ntp verify
+
+      - name: Upload test reports
+        if: failure() && hashFiles(format('Backend/{0}/pom.xml', matrix.project)) != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-${{ matrix.project }}
+          path: Backend/${{ matrix.project }}/target/surefire-reports/
+          retention-days: 7
+
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip frontend (folder not in this branch)
+        if: hashFiles('frontend/package.json') == ''
+        working-directory: .
+        run: echo "::notice::frontend/package.json not found, skipped"
+
+      - name: Set up Node 20 with npm cache
+        if: hashFiles('Frontend/package-lock.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: npm ci
+        if: hashFiles('frontend/package.json') != ''
+        run: npm ci
+
+      - name: npm run lint
+        if: hashFiles('frontend/package.json') != ''
+        run: npm run lint
+
+      - name: npm test
+        if: hashFiles('frontend/package.json') != ''
+        run: npm test -- --run
+
+      - name: npm run build
+        if: hashFiles('frontend/package.json') != ''
+        run: npm run build
