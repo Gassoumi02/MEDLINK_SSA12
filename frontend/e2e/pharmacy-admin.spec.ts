@@ -38,7 +38,9 @@ test.describe('pharmacy', () => {
     await open(page, '/pharmacy/surplus');
     let posted = false;
     page.on('request', (r) => r.method() === 'POST' && r.url().includes('/api/stocks/surplus') && (posted = true));
-    await page.getByRole('form', { name: 'Declare surplus' }).getByRole('button', { name: 'Declare surplus' }).click();
+    // The button is soft-disabled (aria-disabled, still clickable so it can explain what is missing);
+    // Playwright skips aria-disabled elements unless forced.
+    await page.getByRole('form', { name: 'Declare surplus' }).getByRole('button', { name: 'Declare surplus' }).click({ force: true });
     await expect(page.getByText('Enter the medicine name.')).toBeVisible();
     expect(posted).toBe(false);
     await context.close();
