@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 250" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#D3003F"/>
+    </marker>
+  </defs>
+  <rect width="960" height="250" fill="#FFFFFF"/>
+  <g font-size="12">
+    <g transform="translate(10 30)">
+      <rect width="170" height="170" rx="16" fill="#FFF0F3" stroke="#D3003F"/>
+      <circle cx="28" cy="28" r="14" fill="#D3003F"/><text x="28" y="33" text-anchor="middle" fill="#fff" font-weight="700">1</text>
+      <text x="16" y="68" font-size="14" font-weight="700" fill="#1D1D1F">Besoin publié</text>
+      <text x="16" y="90" fill="#3A3A3C">L'hôpital publie un</text>
+      <text x="16" y="106" fill="#3A3A3C">besoin urgent en O−.</text>
+      <text x="16" y="150" fill="#D3003F" font-weight="600">Request → User</text>
+    </g>
+    <line x1="182" y1="115" x2="200" y2="115" stroke="#D3003F" stroke-width="2" marker-end="url(#b)"/>
+    <g transform="translate(202 30)">
+      <rect width="170" height="170" rx="16" fill="#FFF0F3" stroke="#D3003F"/>
+      <circle cx="28" cy="28" r="14" fill="#D3003F"/><text x="28" y="33" text-anchor="middle" fill="#fff" font-weight="700">2</text>
+      <text x="16" y="68" font-size="14" font-weight="700" fill="#1D1D1F">Donneurs alertés</text>
+      <text x="16" y="90" fill="#3A3A3C">Compatibles ABO/Rh,</text>
+      <text x="16" y="106" fill="#3A3A3C">éligibles, du plus</text>
+      <text x="16" y="122" fill="#3A3A3C">proche au plus loin.</text>
+      <text x="16" y="150" fill="#D3003F" font-weight="600">Matching</text>
+    </g>
+    <line x1="374" y1="115" x2="392" y2="115" stroke="#D3003F" stroke-width="2" marker-end="url(#b)"/>
+    <g transform="translate(394 30)">
+      <rect width="170" height="170" rx="16" fill="#FFF0F3" stroke="#D3003F"/>
+      <circle cx="28" cy="28" r="14" fill="#D3003F"/><text x="28" y="33" text-anchor="middle" fill="#fff" font-weight="700">3</text>
+      <text x="16" y="68" font-size="14" font-weight="700" fill="#1D1D1F">Rendez-vous</text>
+      <text x="16" y="90" fill="#3A3A3C">Le donneur alerté</text>
+      <text x="16" y="106" fill="#3A3A3C">réserve un créneau</text>
+      <text x="16" y="122" fill="#3A3A3C">de 30 minutes.</text>
+      <text x="16" y="150" fill="#D3003F" font-weight="600">Appointment → Matching</text>
+    </g>
+    <line x1="566" y1="115" x2="584" y2="115" stroke="#D3003F" stroke-width="2" marker-end="url(#b)"/>
+    <g transform="translate(586 30)">
+      <rect width="170" height="170" rx="16" fill="#FFF0F3" stroke="#D3003F"/>
+      <circle cx="28" cy="28" r="14" fill="#D3003F"/><text x="28" y="33" text-anchor="middle" fill="#fff" font-weight="700">4</text>
+      <text x="16" y="68" font-size="14" font-weight="700" fill="#1D1D1F">Don enregistré</text>
+      <text x="16" y="90" fill="#3A3A3C">L'hôpital termine le</text>
+      <text x="16" y="106" fill="#3A3A3C">rendez-vous ; délai de</text>
+      <text x="16" y="122" fill="#3A3A3C">56 jours appliqué.</text>
+      <text x="16" y="150" fill="#D3003F" font-weight="600">Appointment → Donation</text>
+    </g>
+    <line x1="758" y1="115" x2="776" y2="115" stroke="#D3003F" stroke-width="2" marker-end="url(#b)"/>
+    <g transform="translate(778 30)">
+      <rect width="170" height="170" rx="16" fill="#FFF0F3" stroke="#D3003F"/>
+      <circle cx="28" cy="28" r="14" fill="#D3003F"/><text x="28" y="33" text-anchor="middle" fill="#fff" font-weight="700">5</text>
+      <text x="16" y="68" font-size="14" font-weight="700" fill="#1D1D1F">Stock mis à jour</text>
+      <text x="16" y="90" fill="#3A3A3C">Automatiquement,</text>
+      <text x="16" y="106" fill="#3A3A3C">sans double comptage.</text>
+      <text x="16" y="150" fill="#D3003F" font-weight="600">Donation → Stock</text>
+    </g>
+  </g>
+</svg>

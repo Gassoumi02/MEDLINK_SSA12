@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0A7878"/>
+    </marker>
+  </defs>
+  <rect width="960" height="220" fill="#FFFFFF"/>
+  <g font-size="12">
+    <g transform="translate(10 25)"><rect width="210" height="150" rx="16" fill="#E8F6F6" stroke="#0A7878"/>
+      <text x="16" y="34" font-size="14" font-weight="700" fill="#0A4D4D">Sign-up by role</text>
+      <text x="16" y="60" fill="#3A3A3C">Donor, hospital or pharmacy,</text>
+      <text x="16" y="78" fill="#3A3A3C">each with its own theme</text>
+      <text x="16" y="96" fill="#3A3A3C">(own Keycloak client).</text>
+      <text x="16" y="130" fill="#0A6B6B" font-weight="600">Keycloak</text></g>
+    <line x1="222" y1="100" x2="244" y2="100" stroke="#0A7878" stroke-width="2" marker-end="url(#c)"/>
+    <g transform="translate(246 25)"><rect width="210" height="150" rx="16" fill="#E8F6F6" stroke="#0A7878"/>
+      <text x="16" y="34" font-size="14" font-weight="700" fill="#0A4D4D">Profile created</text>
+      <text x="16" y="60" fill="#3A3A3C">Donor: active at once.</text>
+      <text x="16" y="78" fill="#3A3A3C">Hospital / pharmacy:</text>
+      <text x="16" y="96" fill="#3A3A3C">“waiting for verification”.</text>
+      <text x="16" y="130" fill="#0A6B6B" font-weight="600">User · POST /registrations</text></g>
+    <line x1="458" y1="100" x2="480" y2="100" stroke="#0A7878" stroke-width="2" marker-end="url(#c)"/>
+    <g transform="translate(482 25)"><rect width="210" height="150" rx="16" fill="#E8F6F6" stroke="#0A7878"/>
+      <text x="16" y="34" font-size="14" font-weight="700" fill="#0A4D4D">Admin approval</text>
+      <text x="16" y="60" fill="#3A3A3C">The admin checks the licence</text>
+      <text x="16" y="78" fill="#3A3A3C">number, then approves</text>
+      <text x="16" y="96" fill="#3A3A3C">or rejects with a reason.</text>
+      <text x="16" y="130" fill="#0A6B6B" font-weight="600">User · “Pending sites” queue</text></g>
+    <line x1="694" y1="100" x2="716" y2="100" stroke="#0A7878" stroke-width="2" marker-end="url(#c)"/>
+    <g transform="translate(718 25)"><rect width="230" height="150" rx="16" fill="#E8F6F6" stroke="#0A7878"/>
+      <text x="16" y="34" font-size="14" font-weight="700" fill="#0A4D4D">Role granted</text>
+      <text x="16" y="60" fill="#3A3A3C">User grants the hospital</text>
+      <text x="16" y="78" fill="#3A3A3C">or pharmacy role in Keycloak;</text>
+      <text x="16" y="96" fill="#3A3A3C">the site can post needs.</text>
+      <text x="16" y="130" fill="#0A6B6B" font-weight="600">User → Keycloak Admin API</text></g>
+  </g>
+</svg>
