@@ -61,7 +61,7 @@ describe('Welcome', () => {
 
     await userEvent.click(within(join).getByRole('button', { name: /sign in/i }));
     expect(onLogin).toHaveBeenCalledOnce();
-    expect(screen.getByText('Admins sign in with the account MediLink gave them.')).toBeInTheDocument();
+    expect(screen.queryByText(/account MediLink gave them/i)).not.toBeInTheDocument();
   });
 
   it('has a skip link, and a top bar with "How it works" and Sign in', async () => {
