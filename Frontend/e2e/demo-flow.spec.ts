@@ -58,9 +58,14 @@ test('demo scenario: need → alert → booking → donation → stock → eligi
     await expect(p.getByRole('heading', { name: 'Where do you live?' })).toBeVisible();
     await p.getByRole('button', { name: 'Use my location' }).click();
     await p.getByLabel('City (optional)').fill('Tunis');
+    // Step 4: review everything before the profile is created.
+    await p.getByRole('button', { name: 'Continue' }).click();
+    await expect(p.getByRole('heading', { name: 'Check your details' })).toBeVisible();
     await p.getByRole('button', { name: 'Create my profile' }).click();
 
-    await expect(p.getByText(`Welcome to MediLink, ${donor.firstName}`)).toBeVisible();
+    // Success screen, then home.
+    await expect(p.getByText(/You’re on the donor list/)).toBeVisible();
+    await p.getByRole('button', { name: 'Go to my home' }).click();
     await expect(p.getByRole('heading', { level: 1, name: new RegExp(`, ${donor.firstName}$`) })).toBeVisible();
     await expect(p.getByTestId('eligibility-card')).toHaveAttribute('data-eligible', 'true');
 

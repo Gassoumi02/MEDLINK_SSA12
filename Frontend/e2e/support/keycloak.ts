@@ -72,13 +72,14 @@ export interface QaUser {
 /** A fresh QA donor in Keycloak (realm role donor, no MediLink profile yet). */
 export async function createQaDonor(prefix = 'qa-donor'): Promise<QaUser> {
   const ts = Date.now();
-  const suffix = String(ts).slice(-6);
+  // Names accept letters only (the onboarding validates them), so the unique suffix is spelled in letters.
+  const suffix = String(ts).slice(-6).replace(/\d/g, (d) => 'abcdefghij'[Number(d)]!);
   const user = {
     username: `${prefix}-${ts}`,
     password: `Qa-${ts}!`,
     email: `${prefix}-${ts}@qa.medilink.test`,
-    firstName: 'QA',
-    lastName: `Donor ${suffix}`,
+    firstName: 'Qa',
+    lastName: `Donor ${suffix[0]!.toUpperCase()}${suffix.slice(1)}`,
     roles: ['donor'],
   };
   const kc = await KeycloakAdmin.connect();

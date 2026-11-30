@@ -64,10 +64,13 @@ test.describe('session', () => {
   test('sign out ends the session: the app asks for the password again', async ({ browser }) => {
     const { context, page } = await newSession(browser, 'hospital');
     await settle(page);
-    await signOut(page);
-    await expect(page.locator('#kc-login')).toBeVisible();
-    // Coming back to the app must not silently sign in again.
+    await signOut(page); // lands on the welcome page
+    // Coming back to the app must not silently sign in again: the welcome page shows, not the dashboard.
     await page.goto('/hospital');
+    await expect(page.getByRole('banner').getByRole('button', { name: 'Sign in' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('heading', { name: 'Today' })).toHaveCount(0);
+    // Its Sign in asks for the password again.
+    await page.getByRole('banner').getByRole('button', { name: 'Sign in' }).click();
     await page.waitForURL((u) => u.origin === new URL(KEYCLOAK_URL).origin);
     await expect(page.locator('#username')).toBeVisible();
     await context.close();
@@ -76,8 +79,8 @@ test.describe('session', () => {
   test('sign out works on a phone (account sheet)', async ({ browser }) => {
     const { context, page } = await newSession(browser, 'donor', 'donor', { viewport: { width: 390, height: 844 } });
     await settle(page);
-    await signOut(page);
-    await expect(page.locator('#kc-login')).toBeVisible();
+    await signOut(page); // asserts the welcome page's Sign in is back
+    await expect(page.getByRole('heading', { level: 1, name: /give blood where it counts/i })).toBeVisible();
     await context.close();
   });
 

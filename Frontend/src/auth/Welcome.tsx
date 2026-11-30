@@ -270,7 +270,6 @@ export function Welcome({ onRegister, onLogin }: { onRegister: (role: SignupRole
             >
               Sign in
             </Button>
-            <p className="max-w-[31rem] text-[13px] leading-[18px] text-[var(--on-plum-2)]">Admins sign in with the account MediLink gave them.</p>
           </div>
         </section>
       </main>

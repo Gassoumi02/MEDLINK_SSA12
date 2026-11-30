@@ -5,9 +5,17 @@ import { attachCollectors } from './collect';
 const onKeycloak = (u: URL) => u.origin === new URL(KEYCLOAK_URL).origin;
 const backInApp = (u: URL) => u.origin === new URL(APP_URL).origin && !/[#&]state=/.test(u.hash);
 
-/** Signs in through the real Keycloak login page. `path` is the deep link opened first. */
+/** The welcome page's top-bar "Sign in" (signed-out visitors land on the welcome page, not on Keycloak). */
+const welcomeSignIn = (page: Page) => page.getByRole('banner').getByRole('button', { name: 'Sign in' });
+
+/**
+ * Signs in through the real Keycloak login page. `path` is the deep link opened first: the app shows the
+ * welcome page there (check-sso), its Sign in goes to Keycloak and comes back to the same path.
+ */
 export async function login(page: Page, username: string, password = username, path = '/') {
   await page.goto(path, { waitUntil: 'commit' });
+  await expect(welcomeSignIn(page)).toBeVisible({ timeout: 30_000 });
+  await welcomeSignIn(page).click();
   await page.waitForURL(onKeycloak, { waitUntil: 'commit' });
   await page.locator('#username').fill(username);
   await page.locator('#password').fill(password);
@@ -61,5 +69,6 @@ export async function signOut(page: Page) {
     await page.getByRole('button', { name: 'Account and appearance' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Sign out' }).click();
   }
-  await page.waitForURL(onKeycloak, { timeout: 20_000, waitUntil: 'commit' });
+  // Keycloak logs out, then sends the visitor back to the app's welcome page.
+  await expect(welcomeSignIn(page)).toBeVisible({ timeout: 30_000 });
 }

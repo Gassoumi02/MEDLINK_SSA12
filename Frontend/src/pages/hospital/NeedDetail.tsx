@@ -30,10 +30,13 @@ import {
 
 function BackLink() {
   return (
-    <Link to="/hospital/needs" className="-ml-1.5 mb-3 inline-flex h-9 items-center gap-0.5 rounded-full pr-3 text-body text-[var(--blue-ink)] hover:opacity-80">
-      <ChevronLeft size={24} strokeWidth={2.2} aria-hidden />
-      Needs
-    </Link>
+    // Own landmark: a lone navigation link, not a link inside a run of text (axe link-in-text-block).
+    <nav aria-label="Back" className="mb-3">
+      <Link to="/hospital/needs" className="-ml-1.5 inline-flex h-9 items-center gap-0.5 rounded-full pr-3 text-body text-[var(--blue-ink)] hover:opacity-80">
+        <ChevronLeft size={24} strokeWidth={2.2} aria-hidden />
+        Needs
+      </Link>
+    </nav>
   );
 }
 

@@ -232,6 +232,10 @@ a { color: var(--link); }
   letter-spacing: -0.02em;
   color: var(--on-plum);
 }
+/* The logo is a link back to the welcome page. */
+a.ml-brand { text-decoration: none; border-radius: 10px; padding: 4px 8px; margin: -4px -8px; transition: background-color .15s ease; }
+a.ml-brand:hover { background-color: rgba(255, 244, 246, .08); }
+a.ml-brand:focus-visible { outline: none; box-shadow: 0 0 0 1.5px rgba(255, 244, 246, .92), 0 0 0 5.5px rgba(255, 55, 95, .35); }
 .ml-drop { display: block; color: var(--arterial-glow); }
 
 .ml-hero-copy {

@@ -63,13 +63,15 @@
 
     <aside class="ml-hero" aria-label="MediLink">
         <canvas class="ml-pulse" data-pulse-map="theme" data-pulse-glow="${mlRoleColors[mlRole].glow}" aria-hidden="true"></canvas>
-        <div class="ml-brand">
+        <#-- The logo goes back to the app's welcome page (the client's base URL: rootUrl + baseUrl). -->
+        <#assign mlHome = (client?? && client.baseUrl?has_content)?then(client.baseUrl, "")>
+        <#if mlHome?has_content><a class="ml-brand" href="${mlHome}" aria-label="${msg("ml.backToWelcome")}"><#else><div class="ml-brand"></#if>
             <svg class="ml-drop" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 2.5S5 10.3 5 15.2A7 7 0 0 0 19 15.2C19 10.3 12 2.5 12 2.5z" fill="currentColor"/>
                 <path d="M9.2 15.6a3 3 0 0 0 2.4 2.9" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round" fill="none"/>
             </svg>
             <span>MediLink</span>
-        </div>
+        <#if mlHome?has_content></a><#else></div></#if>
         <div class="ml-hero-copy">
             <p class="ml-hero-title">${roleMsg("ml.heroTitle")}</p>
             <p class="ml-hero-sub">${roleMsg("ml.heroSub")}</p>
