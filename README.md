@@ -123,21 +123,21 @@ Start the databases first (`docker compose up` for the database containers only)
 
 ```bash
 # 1. Service registry
-cd eureka-server && ./mvnw spring-boot:run
+cd Backend/eureka-server && ./mvnw spring-boot:run
 
 # 2. The microservices (one terminal each)
-cd user-service && ./mvnw spring-boot:run
-cd request-service && ./mvnw spring-boot:run
-cd appointment-service && ./mvnw spring-boot:run
-cd stock-service && ./mvnw spring-boot:run
-cd donation-service && ./mvnw spring-boot:run
-cd matching-service && ./mvnw spring-boot:run
+cd Backend/user-service && ./mvnw spring-boot:run
+cd Backend/request-service && ./mvnw spring-boot:run
+cd Backend/appointment-service && ./mvnw spring-boot:run
+cd Backend/stock-service && ./mvnw spring-boot:run
+cd Backend/donation-service && ./mvnw spring-boot:run
+cd Backend/matching-service && ./mvnw spring-boot:run
 
 # 3. Gateway, last
-cd api-gateway && ./mvnw spring-boot:run
+cd Backend/api-gateway && ./mvnw spring-boot:run
 
 # 4. Frontend
-cd frontend && npm install && npm start
+cd Frontend && npm install && npm run dev
 ```
 
 On Windows, use `.\mvnw.cmd spring-boot:run`.
@@ -145,7 +145,7 @@ On Windows, use `.\mvnw.cmd spring-boot:run`.
 ### Run the tests
 
 ```bash
-cd <service-folder>
+cd Backend/<service-folder>
 ./mvnw verify
 ```
 
@@ -295,23 +295,37 @@ springdoc:
 ## Project structure
 
 ```
-MediLink/
-├── api-gateway/            # Spring Cloud Gateway
-├── eureka-server/          # Service registry
-├── user-service/           # Users, roles, donor blood group and location
-├── request-service/        # Urgent needs published by hospitals
-├── appointment-service/    # Donation slots
-├── stock-service/          # Blood and medicine stocks
-├── donation-service/       # Donations and eligibility
-├── matching-service/       # Compatible nearby donors + in-app alerts
-├── frontend/               # React app
-├── keycloak/               # Realm export (roles, test users)
+MEDLINK_SSA12/
+├── Backend/
+│   ├── api-gateway/            # Spring Cloud Gateway
+│   ├── eureka-server/          # Service registry
+│   ├── user-service/           # Users, roles, blood group, location, sign-up by role
+│   ├── request-service/        # Urgent needs published by hospitals
+│   ├── appointment-service/    # Donation slots
+│   ├── stock-service/          # Blood and medicine stocks
+│   ├── donation-service/       # Donations and eligibility
+│   ├── matching-service/       # Compatible nearby donors + in-app alerts
+│   └── keycloak/               # Realm export (roles, test users) and login theme
+├── Frontend/                   # React app
+├── Documentation/
+│   ├── Presentation/           # Session 4 deck (.pptx)
+│   ├── Diagrams/               # Global architecture, journey of a donation, sign-up flow
+│   ├── screenshots/            # Every screen, light and dark
+│   └── MediLink-Rendu-Seance4.pdf
+├── scripts/                    # up, demo, regression, role-flow
 ├── .github/workflows/ci.yml
 ├── docker-compose.yml
 └── README.md
 ```
 
-Each folder is an **independent Spring Boot project**, with its own `pom.xml`, `Dockerfile`, database and tests, and no shared code.
+Each folder under `Backend/` is an **independent Spring Boot project**, with its own `pom.xml`, `Dockerfile`, database and tests, and no shared code.
+
+### Documentation (session 4)
+
+- Report (French): [Documentation/MediLink-Rendu-Seance4.pdf](Documentation/MediLink-Rendu-Seance4.pdf)
+- Presentation: [Documentation/Presentation/MediLink-Presentation.pptx](Documentation/Presentation/MediLink-Presentation.pptx)
+- Global architecture diagram: [Documentation/Diagrams/architecture-globale.svg](Documentation/Diagrams/architecture-globale.svg)
+- Other diagrams: [journey of a donation](Documentation/Diagrams/parcours-d-un-don.svg), [sign-up and verification](Documentation/Diagrams/inscription-et-validation.svg)
 
 ---
 
