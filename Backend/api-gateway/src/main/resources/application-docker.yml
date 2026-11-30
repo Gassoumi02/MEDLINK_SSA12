@@ -1,0 +1,23 @@
+# Used inside docker compose (SPRING_PROFILES_ACTIVE=docker).
+# Host names are the compose service names. Every value can still be overridden by env vars.
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Tokens are issued for http://localhost:8180 (the browser's view of Keycloak),
+          # but keys must be fetched over the compose network.
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/medilink}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://keycloak:8080/realms/medilink/protocol/openid-connect/certs}
+  cloud:
+    loadbalancer:
+      # A restarted container gets a new IP: drop stale instances within seconds, not ~65 s
+      # (default 30 s registry fetch + 35 s load-balancer cache).
+      cache:
+        ttl: 5s
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://eureka-server:8761/eureka/}
+    registry-fetch-interval-seconds: 5

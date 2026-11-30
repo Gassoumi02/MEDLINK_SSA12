@@ -1,0 +1,151 @@
+# MediLink - API Gateway
+# Default profile: local run with Eureka and Keycloak on localhost; routes resolved through Eureka (lb://).
+# Profiles: docker (inside docker compose), dev (static routes to http://localhost:8081..8086, no Eureka, no security).
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/medilink}
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 2000
+        response-timeout: 30s
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:5173}
+            allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+            allowed-headers: "*"
+            allow-credentials: false
+            max-age: 3600
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials
+      # The Authorization header is forwarded untouched: every service re-validates the token.
+      routes:
+        - id: user-service
+          uri: ${medilink.services.user-service}
+          predicates:
+            - Path=/api/users/**
+        - id: request-service
+          uri: ${medilink.services.request-service}
+          predicates:
+            - Path=/api/requests/**
+        # Public, anonymised welcome-page data (GET /api/public/needs/summary), no token
+        - id: request-service-public
+          uri: ${medilink.services.request-service}
+          predicates:
+            - Path=/api/public/**
+        - id: appointment-service
+          uri: ${medilink.services.appointment-service}
+          predicates:
+            - Path=/api/appointments/**
+        - id: stock-service
+          uri: ${medilink.services.stock-service}
+          predicates:
+            - Path=/api/stocks/**
+        - id: donation-service
+          uri: ${medilink.services.donation-service}
+          predicates:
+            - Path=/api/donations/**
+        - id: matching-service
+          uri: ${medilink.services.matching-service}
+          predicates:
+            - Path=/api/matching/**
+
+        # OpenAPI docs of each service, shown in the gateway's Swagger UI
+        - id: user-service-docs
+          uri: ${medilink.services.user-service}
+          predicates:
+            - Path=/user-service/v3/api-docs
+          filters:
+            - RewritePath=/user-service/v3/api-docs, /v3/api-docs
+        - id: request-service-docs
+          uri: ${medilink.services.request-service}
+          predicates:
+            - Path=/request-service/v3/api-docs
+          filters:
+            - RewritePath=/request-service/v3/api-docs, /v3/api-docs
+        - id: appointment-service-docs
+          uri: ${medilink.services.appointment-service}
+          predicates:
+            - Path=/appointment-service/v3/api-docs
+          filters:
+            - RewritePath=/appointment-service/v3/api-docs, /v3/api-docs
+        - id: stock-service-docs
+          uri: ${medilink.services.stock-service}
+          predicates:
+            - Path=/stock-service/v3/api-docs
+          filters:
+            - RewritePath=/stock-service/v3/api-docs, /v3/api-docs
+        - id: donation-service-docs
+          uri: ${medilink.services.donation-service}
+          predicates:
+            - Path=/donation-service/v3/api-docs
+          filters:
+            - RewritePath=/donation-service/v3/api-docs, /v3/api-docs
+        - id: matching-service-docs
+          uri: ${medilink.services.matching-service}
+          predicates:
+            - Path=/matching-service/v3/api-docs
+          filters:
+            - RewritePath=/matching-service/v3/api-docs, /v3/api-docs
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: User
+        url: /user-service/v3/api-docs
+      - name: Request
+        url: /request-service/v3/api-docs
+      - name: Appointment
+        url: /appointment-service/v3/api-docs
+      - name: Stock
+        url: /stock-service/v3/api-docs
+      - name: Donation
+        url: /donation-service/v3/api-docs
+      - name: Matching
+        url: /matching-service/v3/api-docs
+  api-docs:
+    path: /v3/api-docs
+
+medilink:
+  security:
+    enabled: ${SECURITY_ENABLED:true}
+  # Target of each route and of the platform health check.
+  # lb://<name> = Eureka lookup + load balancing; http://host:port = static (dev profile, tests).
+  services:
+    user-service: ${USER_SERVICE_URI:lb://user-service}
+    request-service: ${REQUEST_SERVICE_URI:lb://request-service}
+    appointment-service: ${APPOINTMENT_SERVICE_URI:lb://appointment-service}
+    stock-service: ${STOCK_SERVICE_URI:lb://stock-service}
+    donation-service: ${DONATION_SERVICE_URI:lb://donation-service}
+    matching-service: ${MATCHING_SERVICE_URI:lb://matching-service}
+  health:
+    timeout: 3s

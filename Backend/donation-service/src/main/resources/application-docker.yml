@@ -1,0 +1,27 @@
+# Used inside docker compose (SPRING_PROFILES_ACTIVE=docker).
+# Host names are the compose service names. Every value can still be overridden by env vars.
+spring:
+  elasticsearch:
+    uris: ${ELASTICSEARCH_URIS:http://elasticsearch-donation:9200}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Tokens are issued for http://localhost:8180 (the browser's view of Keycloak),
+          # but keys must be fetched over the compose network.
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/medilink}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://keycloak:8080/realms/medilink/protocol/openid-connect/certs}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://eureka-server:8761/eureka/}
+
+medilink:
+  # The stock retry job logs in as the confidential Keycloak client "donation-service" (README, "Service account").
+  # Keycloak must run with KC_HOSTNAME=http://localhost:8180 so the token's iss matches the other services.
+  service-auth:
+    enabled: ${SERVICE_AUTH_ENABLED:true}
+    token-uri: ${SERVICE_AUTH_TOKEN_URI:http://keycloak:8080/realms/medilink/protocol/openid-connect/token}
+    client-id: ${SERVICE_AUTH_CLIENT_ID:donation-service}
+    client-secret: ${SERVICE_AUTH_CLIENT_SECRET:donation-service-secret}

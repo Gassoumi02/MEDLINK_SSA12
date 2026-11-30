@@ -1,0 +1,17 @@
+# Run with no external dependency (no Docker, no Neo4j install):
+#   .\mvnw.cmd spring-boot:test-run "-Dspring-boot.run.profiles=dev"
+# test-run starts src/test/.../TestStockServiceApplication, which boots an in-process Neo4j 5
+# (neo4j-harness, data lost on stop) and points spring.neo4j.uri at it.
+# With plain spring-boot:run the dev profile uses the Neo4j below (e.g. Neo4j Desktop on localhost).
+# No Eureka, no Keycloak (every endpoint is open).
+spring:
+  neo4j:
+    uri: ${NEO4J_URI:bolt://localhost:7687}
+
+eureka:
+  client:
+    enabled: false
+
+medilink:
+  security:
+    enabled: false

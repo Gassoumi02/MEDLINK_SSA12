@@ -1,0 +1,81 @@
+# MediLink - Appointment Service
+# Default profile: local run with MySQL, Eureka and Keycloak on localhost.
+# Profiles: docker (inside docker compose), dev (no external dependency: H2, no Eureka, no Keycloak).
+
+server:
+  port: 8083
+
+spring:
+  application:
+    name: appointment-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/medilink_appointments?createDatabaseIfNotExist=true}
+    username: ${DB_USERNAME:medilink}
+    password: ${DB_PASSWORD:medilink}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/medilink}
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+      client:
+        config:
+          default:
+            connect-timeout: 2000
+            read-timeout: 3000
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+medilink:
+  security:
+    enabled: ${SECURITY_ENABLED:true}
+  clients:
+    # Blank = resolve matching-service through Eureka. A URL (tests, stubs, dev) bypasses Eureka.
+    matching-service-url: ${MATCHING_SERVICE_URL:}
+    # User: GET /api/users/me (ownership check) and GET /api/users/{id} (blood group). Blank = Eureka.
+    user-service-url: ${USER_SERVICE_URL:}
+    # Donation: POST /api/donations when an appointment is completed with recordDonation=true. Blank = Eureka.
+    donation-service-url: ${DONATION_SERVICE_URL:}
+    # Resilience4j time limiter applied to every Feign call (except Donation, below).
+    timeout: 3s
+    # Donation client: Feign read timeout AND time limiter of POST /api/donations (ES save + synchronous Stock call).
+    donation-timeout: ${DONATION_TIMEOUT:10s}
+  ownership:
+    # How long the caller's MediLink user id (from GET /api/users/me) is cached per JWT "sub".
+    cache-ttl: ${OWNERSHIP_CACHE_TTL:5m}
+  appointments:
+    # Max BOOKED appointments per site and per 30-minute slot.
+    slot-capacity: ${SLOT_CAPACITY:2}
+    # Slot times (LocalDateTime) are wall-clock times in this zone.
+    time-zone: ${APPOINTMENTS_TIME_ZONE:Africa/Tunis}

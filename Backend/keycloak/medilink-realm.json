@@ -1,0 +1,177 @@
+{
+  "realm": "medilink",
+  "displayName": "MediLink",
+  "enabled": true,
+  "accessTokenLifespan": 1800,
+  "registrationAllowed": true,
+  "rememberMe": true,
+  "resetPasswordAllowed": true,
+  "loginTheme": "medilink",
+  "loginWithEmailAllowed": true,
+  "defaultRole": {
+    "name": "default-roles-medilink",
+    "description": "Given to self-registered users: they start as donors",
+    "composite": true,
+    "composites": {
+      "realm": ["offline_access", "uma_authorization", "donor"],
+      "client": { "account": ["view-profile", "manage-account"] }
+    }
+  },
+  "roles": {
+    "realm": [
+      { "name": "donor", "description": "Blood donor" },
+      { "name": "hospital", "description": "Hospital staff" },
+      { "name": "pharmacy", "description": "Pharmacy staff" },
+      { "name": "admin", "description": "MediLink administrator" },
+      { "name": "offline_access", "description": "${role_offline-access}" },
+      { "name": "uma_authorization", "description": "${role_uma_authorization}" },
+      {
+        "name": "default-roles-medilink",
+        "description": "Given to self-registered users: they start as donors",
+        "composite": true,
+        "composites": {
+          "realm": ["offline_access", "uma_authorization", "donor"],
+          "client": { "account": ["view-profile", "manage-account"] }
+        }
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "medilink-frontend",
+      "name": "MediLink frontend",
+      "description": "React app (public client, Authorization Code + PKCE S256). Password grant kept for scripts and tests.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "rootUrl": "http://localhost:3000",
+      "baseUrl": "/",
+      "redirectUris": ["http://localhost:3000/*", "http://localhost:5173/*"],
+      "webOrigins": ["+"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*##http://localhost:5173/*"
+      }
+    },
+    {
+      "clientId": "medilink-hospital",
+      "name": "MediLink hospital sign-up",
+      "description": "Hospital sign-up (public client, Authorization Code + PKCE S256). Same settings as medilink-frontend; the login theme shows the teal hospital pages.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "rootUrl": "http://localhost:3000",
+      "baseUrl": "/",
+      "redirectUris": ["http://localhost:3000/*", "http://localhost:5173/*"],
+      "webOrigins": ["+"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*##http://localhost:5173/*"
+      }
+    },
+    {
+      "clientId": "medilink-pharmacy",
+      "name": "MediLink pharmacy sign-up",
+      "description": "Pharmacy sign-up (public client, Authorization Code + PKCE S256). Same settings as medilink-frontend; the login theme shows the green pharmacy pages.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "rootUrl": "http://localhost:3000",
+      "baseUrl": "/",
+      "redirectUris": ["http://localhost:3000/*", "http://localhost:5173/*"],
+      "webOrigins": ["+"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*##http://localhost:5173/*"
+      }
+    },
+    {
+      "clientId": "donation-service",
+      "name": "Donation service (service account)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "donation-service-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    },
+    {
+      "clientId": "user-service",
+      "name": "User service (service account)",
+      "description": "Keycloak admin calls from user-service: approve or reject hospital and pharmacy sign-ups (client credentials).",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "user-service-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    }
+  ],
+  "users": [
+    {
+      "id": "admin", "username": "admin", "enabled": true, "emailVerified": true,
+      "email": "admin@medilink.tn", "firstName": "Admin", "lastName": "MediLink",
+      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
+      "realmRoles": ["admin"]
+    },
+    {
+      "id": "hospital", "username": "hospital", "enabled": true, "emailVerified": true,
+      "email": "contact@charlesnicolle.tn", "firstName": "Service", "lastName": "Hematologie",
+      "credentials": [{ "type": "password", "value": "hospital", "temporary": false }],
+      "realmRoles": ["hospital"]
+    },
+    {
+      "id": "pharmacy", "username": "pharmacy", "enabled": true, "emailVerified": true,
+      "email": "contact@pharmacie-centrale.tn", "firstName": "Pharmacie", "lastName": "Centrale",
+      "credentials": [{ "type": "password", "value": "pharmacy", "temporary": false }],
+      "realmRoles": ["pharmacy"]
+    },
+    {
+      "id": "donor", "username": "donor", "enabled": true, "emailVerified": true,
+      "email": "amira.trabelsi@example.com", "firstName": "Amira", "lastName": "Trabelsi",
+      "credentials": [{ "type": "password", "value": "donor", "temporary": false }],
+      "realmRoles": ["donor"]
+    },
+    {
+      "id": "newdonor", "username": "newdonor", "enabled": true, "emailVerified": true,
+      "email": "new.donor@example.com", "firstName": "New", "lastName": "Donor",
+      "credentials": [{ "type": "password", "value": "newdonor", "temporary": false }],
+      "realmRoles": ["donor"]
+    },
+    {
+      "username": "service-account-donation-service",
+      "enabled": true,
+      "serviceAccountClientId": "donation-service",
+      "realmRoles": ["admin"]
+    },
+    {
+      "username": "service-account-user-service",
+      "enabled": true,
+      "serviceAccountClientId": "user-service",
+      "clientRoles": {
+        "realm-management": ["manage-users", "view-users", "query-users", "view-realm"]
+      }
+    }
+  ]
+}

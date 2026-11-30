@@ -1,0 +1,53 @@
+# Local test stack for user-service: PostgreSQL + Keycloak + Eureka + user-service.
+# Stand-in for the team's root docker-compose.yml until it exists.
+#   cd user-service/dev-stack && docker compose up -d --build
+#   ./smoke-test.sh
+name: medilink-user-dev
+
+services:
+  postgres-user:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: medilink_users
+      POSTGRES_USER: medilink
+      POSTGRES_PASSWORD: medilink
+    ports: ["5432:5432"]
+    volumes: [postgres-user-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medilink -d medilink_users"]
+      interval: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0.7
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # Tokens always carry iss=http://localhost:8180/realms/medilink,
+      # whether they are requested from the browser or from inside the network.
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    ports: ["8180:8080"]
+    volumes:
+      - ./keycloak/medilink-realm-dev.json:/opt/keycloak/data/import/medilink-realm.json:ro
+
+  eureka-server:
+    build: ./eureka-server
+    ports: ["8761:8761"]
+
+  user-service:
+    build: ..
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports: ["8081:8081"]
+    depends_on:
+      postgres-user:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      keycloak:
+        condition: service_started
+
+volumes:
+  postgres-user-data:
