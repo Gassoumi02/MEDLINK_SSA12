@@ -1,0 +1,7 @@
+# never commit local secrets
+.env
+.env.*
+!.env.example
+target/
+node_modules/
+dist/
