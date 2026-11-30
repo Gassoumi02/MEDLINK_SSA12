@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MediLink — Rendu séance 4</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root { --plum:#2A0714; --red:#D3003F; --ink:#1D1D1F; --ink2:#4A4A4F; --muted:#6E6E73; --line:#E5E5EA; --soft:#F5F6FA; --teal:#0A6B6B; --green:#0C6B3E; --indigo:#4338CA; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin:0; font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; }
+  h1, h2, h3 { line-height: 1.15; margin: 0; }
+  h2 { font-size: 17pt; letter-spacing: -0.01em; margin: 0 0 4mm; padding-top: 1mm; }
+  h2 .n { color: var(--red); margin-right: 3mm; font-variant-numeric: tabular-nums; }
+  h3 { font-size: 11.5pt; margin: 5mm 0 2mm; }
+  p { margin: 0 0 3mm; }
+  .lead { color: var(--ink2); font-size: 11pt; }
+  section { break-inside: auto; margin-bottom: 9mm; }
+  .page { break-before: page; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.6pt; }
+  th, td { text-align: left; vertical-align: top; padding: 2.2mm 2.6mm; border-bottom: 0.3mm solid var(--line); }
+  th { background: var(--soft); font-weight: 700; color: var(--ink); }
+  tr { break-inside: avoid; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1.2mm; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; background: var(--soft); padding: 0.3mm 1.2mm; border-radius: 1mm; }
+  .fig { margin: 3mm 0 2mm; border: 0.3mm solid var(--line); border-radius: 3mm; padding: 2mm; break-inside: avoid; }
+  .fig img { width: 100%; display: block; }
+  .cap { font-size: 8.8pt; color: var(--muted); margin: 1.5mm 0 4mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .card { background: var(--soft); border-radius: 3mm; padding: 3.5mm 4mm; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .tag { display: inline-block; font-size: 8.5pt; font-weight: 600; padding: 0.4mm 2.2mm; border-radius: 10mm; margin: 0 1mm 1mm 0; }
+  .t-red { background:#FFE4E2; color:#B3002F; } .t-teal { background:#E3F3F3; color:var(--teal);} .t-green{background:#E4F4EA;color:var(--green);} .t-indigo{background:#EEF0FF;color:var(--indigo);}
+
+  /* cover */
+  .cover { height: 261mm; background: var(--plum); color: #FFF4F6; border-radius: 4mm; padding: 18mm 16mm; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+  .cover .brand { font-size: 13pt; font-weight: 700; display: flex; align-items: center; gap: 2.5mm; }
+  .cover .drop { width: 5mm; height: 6.4mm; background: #FF375F; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; transform: rotate(0deg); }
+  .cover h1 { font-size: 40pt; letter-spacing: -0.03em; margin-top: 46mm; max-width: 140mm; }
+  .cover .sub { font-size: 13pt; color: rgba(255,240,243,.78); margin-top: 5mm; max-width: 135mm; }
+  .cover .ecg { margin-top: 9mm; width: 100%; height: 14mm; }
+  .cover .meta { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; font-size: 10pt; }
+  .cover .meta b { display: block; color: #FFB3C3; font-weight: 600; margin-bottom: 1mm; }
+  .cover .dots { position: absolute; right: -10mm; top: 8mm; width: 110mm; height: 110mm; opacity: .5; }
+
+  .bb { border: 0.5mm solid var(--red); border-radius: 3mm; padding: 4mm 5mm; break-inside: avoid; }
+  .bb td { border-bottom: 0.3mm solid #F3D3DB; }
+  .note { font-size: 9pt; color: var(--muted); }
+  .risk-h { color: #B3002F; font-weight: 700; } .risk-m { color: #9A5B00; font-weight: 700; } .risk-l { color: var(--green); font-weight: 700; }
+  .gantt td { padding: 1.6mm 2mm; font-size: 9pt; }
+  .gantt .bar { background: var(--red); border-radius: 1mm; height: 3mm; }
+  .gantt .bar.p { background: #FFC2CF; }
+</style>
+</head>
+<body>
+
+<!-- ============ COUVERTURE ============ -->
+<div class="cover">
+  <svg class="dots" viewBox="0 0 200 200" aria-hidden="true">
+    <path d="M20 40 C60 20 90 60 120 50 S180 30 190 70 L190 150 C150 170 110 130 70 160 S20 170 10 120 Z" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+    <circle cx="112" cy="70" r="4" fill="#FF375F"/><circle cx="112" cy="70" r="16" fill="none" stroke="#FF375F" stroke-opacity=".5"/>
+    <circle cx="96" cy="78" r="2.4" fill="#64D2FF"/><circle cx="130" cy="84" r="2.4" fill="#64D2FF"/><circle cx="104" cy="52" r="2.4" fill="#64D2FF"/>
+    <path d="M96 78 Q104 70 112 70 M130 84 Q120 72 112 70 M104 52 Q110 60 112 70" stroke="#FF8FA8" stroke-width="1" fill="none"/>
+    <circle cx="160" cy="150" r="3.4" fill="#FF375F"/><circle cx="60" cy="120" r="2" fill="#64D2FF"/><circle cx="150" cy="110" r="2" fill="#64D2FF"/>
+  </svg>
+  <div class="brand"><span class="drop"></span>MediLink</div>
+  <h1>Le bon don, au bon endroit, au bon moment</h1>
+  <div class="sub">Plateforme microservices qui relie hôpitaux, pharmacies et donneurs de sang en Tunisie. Rendu de conception — séance 4, Projet final AWD.</div>
+  <svg class="ecg" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 26 H90 l8 -6 l8 6 h10 l6 18 l10 -40 l8 30 l6 -8 h12 q8 -10 16 0 H600" fill="none" stroke="#FF375F" stroke-width="2"/>
+  </svg>
+  <div class="meta">
+    <div><b>Équipe</b>Omar Ben Dhieb<br>Hamza Gassoumi<br>Aziz Zarouk</div>
+    <div><b>Dépôt Git</b>github.com/Gassoumi02/MEDLINK_SSA12<br><br><b>Date</b>Novembre 2026</div>
+  </div>
+</div>
+
+<!-- ============ 1. IDÉE ============ -->
+<section class="page">
+  <h2><span class="n">1</span>L'idée et la problématique</h2>
+  <p class="lead">Quand un hôpital manque d'une poche de sang O−, chaque heure compte. Aujourd'hui, l'appel aux donneurs passe par des listes téléphoniques, les réseaux sociaux et des centres de don qui ne voient pas les stocks des autres.</p>
+  <div class="grid2">
+    <div class="card"><h3>Le problème</h3>
+      <ul>
+        <li>Les hôpitaux ne savent pas quels donneurs compatibles se trouvent près d'eux.</li>
+        <li>Les donneurs ne sont pas prévenus au bon moment, ni pour le bon groupe sanguin.</li>
+        <li>Les stocks de sang et de médicaments ne sont pas partagés : un surplus d'un côté, une pénurie de l'autre.</li>
+        <li>Aucun suivi fiable du délai minimal entre deux dons.</li>
+      </ul></div>
+    <div class="card"><h3>Notre réponse : MediLink</h3>
+      <ul>
+        <li>L'hôpital publie un besoin urgent en un geste.</li>
+        <li>MediLink trouve les donneurs <b>compatibles</b> (règles ABO/Rh complètes) et <b>éligibles</b>, du plus proche au plus loin (formule de Haversine), et les alerte.</li>
+        <li>Le donneur réserve un créneau ; le don est enregistré et le <b>stock se met à jour tout seul</b>.</li>
+        <li>Les pharmacies déclarent leurs surplus pour les redistribuer.</li>
+      </ul></div>
+  </div>
+  <h3>Les utilisateurs</h3>
+  <p><span class="tag t-red">Donneur</span> reçoit les alertes, réserve, suit son éligibilité.
+     <span class="tag t-teal">Hôpital</span> publie les besoins, gère les rendez-vous et son stock.
+     <span class="tag t-green">Pharmacie</span> déclare et consulte les surplus.
+     <span class="tag t-indigo">Admin</span> valide les nouveaux hôpitaux et pharmacies, supervise la plateforme.</p>
+</section>
+
+<!-- ============ 2. FONCTIONNALITÉS ============ -->
+<section>
+  <h2><span class="n">2</span>Les principales fonctionnalités</h2>
+  <table>
+    <tr><th style="width:30%">Fonctionnalité</th><th>Ce qu'elle fait</th></tr>
+    <tr><td><b>Besoins urgents</b></td><td>Un hôpital publie un besoin (groupe, quantité, urgence). Le site est vérifié auprès du service User ; si ce service est indisponible, le besoin est enregistré « à vérifier ».</td></tr>
+    <tr><td><b>Matching intelligent</b></td><td>Groupes compatibles selon les règles ABO/Rh, filtrage par éligibilité au don, classement par distance, alertes dans l'application sans doublon.</td></tr>
+    <tr><td><b>Rendez-vous</b></td><td>Créneaux de 30 min (8 h–16 h), capacité par créneau, réservation réservée aux donneurs alertés, annulation, absence, fin du rendez-vous.</td></tr>
+    <tr><td><b>Dons et éligibilité</b></td><td>Enregistrement du don, délai minimal de 56 jours entre deux dons, historique et statistiques par site.</td></tr>
+    <tr><td><b>Stock</b></td><td>Sang et médicaments par site, mise à jour automatique après chaque don (sans double comptage), déclaration et marché des surplus.</td></tr>
+    <tr><td><b>Inscription par rôle</b></td><td>Donneur, hôpital ou pharmacie, chacun avec son propre thème. Les hôpitaux et pharmacies sont validés par un admin avant d'agir.</td></tr>
+    <tr><td><b>Page d'accueil vivante</b></td><td>« Quel est votre groupe sanguin ? » : la carte montre qui vous pouvez aider ; les besoins ouverts s'affichent en direct (données anonymisées).</td></tr>
+    <tr><td><b>Résilience</b></td><td>Si un service tombe, les autres répondent avec un message clair (Resilience4j) ; aucune panne en cascade.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 3. ARCHITECTURE ============ -->
+<section class="page">
+  <h2><span class="n">3</span>L'architecture globale</h2>
+  <p>Le frontend ne parle <b>qu'à l'API Gateway</b>. La Gateway vérifie le jeton auprès de Keycloak, trouve les services dans Eureka et route chaque appel. Chaque microservice possède <b>sa propre base de données</b> (database per service) et appelle les autres via OpenFeign, protégé par Resilience4j.</p>
+  <div class="fig"><img src="Diagrams/architecture-globale.svg" alt="Diagramme d'architecture globale de MediLink"></div>
+  <div class="cap">Figure 1 — Architecture globale (fichier : Documentation/Diagrams/architecture-globale.svg)</div>
+  <h3>Principes retenus</h3>
+  <ul>
+    <li><b>Un service = une responsabilité = une base</b> : aucun code ni table partagés.</li>
+    <li><b>Sécurité de bout en bout</b> : JWT Keycloak vérifié par la Gateway <i>et</i> par chaque service ; rôles <code>donor</code>, <code>hospital</code>, <code>pharmacy</code>, <code>admin</code> ; un donneur n'agit que sur son propre profil.</li>
+    <li><b>Tolérance aux pannes</b> : chaque appel inter-services a un comportement de repli documenté.</li>
+    <li><b>Documentation API</b> : OpenAPI 3 dans chaque service, regroupé dans une seule interface Swagger via la Gateway.</li>
+  </ul>
+</section>
+
+<!-- ============ 4. MICROSERVICES ============ -->
+<section>
+  <h2><span class="n">4</span>Les microservices et leurs responsabilités</h2>
+  <table>
+    <tr><th style="width:17%">Service</th><th style="width:10%">Port</th><th style="width:15%">Base</th><th>Responsabilité</th><th style="width:26%">Repli (Resilience4j)</th></tr>
+    <tr><td><b>User</b></td><td>8081</td><td>PostgreSQL</td><td>Utilisateurs, rôles, groupe sanguin et position ; inscription par rôle et validation des sites.</td><td>—</td></tr>
+    <tr><td><b>Request</b></td><td>8082</td><td>MongoDB</td><td>Besoins urgents publiés par les hôpitaux ; résumé public anonymisé.</td><td>User indisponible → besoin « à vérifier ».</td></tr>
+    <tr><td><b>Appointment</b></td><td>8083</td><td>MySQL</td><td>Créneaux et rendez-vous ; enregistre le don à la fin.</td><td>Matching indisponible → réservation refusée avec un message clair.</td></tr>
+    <tr><td><b>Stock</b></td><td>8084</td><td>Neo4j</td><td>Stocks de sang et de médicaments par site, surplus.</td><td>—</td></tr>
+    <tr><td><b>Donation</b></td><td>8085</td><td>Elasticsearch</td><td>Dons, éligibilité (56 jours), recherche et statistiques.</td><td>Stock indisponible → don enregistré, mise à jour reprise plus tard.</td></tr>
+    <tr><td><b>Matching</b></td><td>8086</td><td>Redis</td><td>Donneurs compatibles proches, alertes in-app.</td><td>Donation indisponible → aucun donneur proposé, avertissement.</td></tr>
+    <tr><td><b>API Gateway</b></td><td>8080</td><td>—</td><td>Point d'entrée unique, sécurité, CORS, Swagger centralisé, santé de la plateforme.</td><td>Service absent → 503 explicite.</td></tr>
+    <tr><td><b>Eureka</b></td><td>8761</td><td>—</td><td>Registre et découverte des services.</td><td>—</td></tr>
+  </table>
+  <div class="fig"><img src="Diagrams/parcours-d-un-don.svg" alt="Parcours d'un don, du besoin au stock"></div>
+  <div class="cap">Figure 2 — Parcours d'un don, du besoin au stock (Documentation/Diagrams/parcours-d-un-don.svg)</div>
+  <div class="fig"><img src="Diagrams/inscription-et-validation.svg" alt="Inscription par rôle et validation par l'admin"></div>
+  <div class="cap">Figure 3 — Inscription par rôle et validation des hôpitaux et pharmacies (Documentation/Diagrams/inscription-et-validation.svg)</div>
+</section>
+
+<!-- ============ 5. TECHNOLOGIES ============ -->
+<section class="page">
+  <h2><span class="n">5</span>Les technologies choisies</h2>
+  <table>
+    <tr><th style="width:24%">Couche</th><th style="width:38%">Technologie</th><th>Pourquoi</th></tr>
+    <tr><td>Langage / framework</td><td>Java 17, Spring Boot 3.4, Spring Cloud 2024</td><td>Standard du cours, écosystème microservices complet.</td></tr>
+    <tr><td>Routage et découverte</td><td>Spring Cloud Gateway, Eureka, OpenFeign</td><td>Point d'entrée unique, services localisés dynamiquement.</td></tr>
+    <tr><td>Résilience</td><td>Resilience4j (circuit breaker, time limiter, fallback)</td><td>Pannes isolées, réponses claires.</td></tr>
+    <tr><td>Sécurité</td><td>Keycloak 26 (OIDC, PKCE), JWT</td><td>Comptes, rôles et inscription sans réinventer l'authentification.</td></tr>
+    <tr><td>Bases de données</td><td>PostgreSQL, MongoDB, MySQL, Neo4j, Elasticsearch, Redis</td><td>Chaque modèle de données adapté à son usage (relationnel, document, graphe, recherche, cache).</td></tr>
+    <tr><td>Documentation API</td><td>springdoc-openapi (Swagger UI)</td><td>Contrats d'API lisibles et testables.</td></tr>
+    <tr><td>Frontend</td><td>React 18, TypeScript, Vite, TanStack Query, Tailwind, Leaflet</td><td>Interface rapide, typée, cartes interactives.</td></tr>
+    <tr><td>Tests</td><td>JUnit 5, Mockito, WireMock, Vitest, Testing Library, Playwright, axe</td><td>Tests unitaires, d'intégration, de bout en bout et d'accessibilité.</td></tr>
+    <tr><td>Conteneurs / CI</td><td>Docker, Docker Compose, GitHub Actions</td><td>Toute la plateforme démarre en une commande ; tests à chaque push.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 6. RÉPARTITION ============ -->
+<section>
+  <h2><span class="n">6</span>La répartition des tâches</h2>
+  <p>Chaque membre porte un maillon complet de la chaîne du don, du backend jusqu'aux écrans, et le présente lors de la démonstration.</p>
+  <table>
+    <tr><th style="width:16%"></th><th>Omar Ben Dhieb<br><span class="note">Approvisionnement & infrastructure</span></th><th>Hamza Gassoumi<br><span class="note">Matching & sécurité</span></th><th>Aziz Zarouk<br><span class="note">Personnes & expérience</span></th></tr>
+    <tr><td><b>Microservices</b></td><td>Stock, Donation</td><td>Request, Matching</td><td>User, Appointment</td></tr>
+    <tr><td><b>Partagé</b></td><td>API Gateway, Docker Compose</td><td>Eureka, Keycloak (realm, rôles, thème de connexion)</td><td>CI GitHub Actions, README</td></tr>
+    <tr><td><b>Écrans</b></td><td>Stock hôpital, fin de rendez-vous, surplus pharmacie</td><td>Besoins hôpital, recherche de donneurs (carte), alertes donneur</td><td>Accueil, inscription par rôle, réservation, profil, administration</td></tr>
+    <tr><td><b>Qualité</b></td><td>Démonstration de résilience</td><td>Tests de sécurité (401/403, rôles)</td><td>Tests de bout en bout, accessibilité</td></tr>
+    <tr><td><b>À la démo</b></td><td>« Le don met le stock à jour »</td><td>« Les donneurs compatibles les plus proches sont alertés »</td><td>« Un donneur s'inscrit et réserve ; l'admin valide un hôpital »</td></tr>
+  </table>
+</section>
+
+<!-- ============ 7. GIT ============ -->
+<section class="page">
+  <h2><span class="n">7</span>L'organisation Git et l'outil de gestion du projet</h2>
+  <div class="grid2">
+    <div class="card"><h3>Dépôt et branches</h3>
+      <ul>
+        <li><code>main</code> : la version présentée.</li>
+        <li><code>develop</code> : intégration du travail terminé.</li>
+        <li>Une branche par partie : <code>user</code>, <code>request</code>, <code>matching</code>, <code>appointment</code>, <code>stock</code>, <code>donation</code>, <code>gateway</code>, <code>platform</code>, <code>frontend</code>.</li>
+        <li>Fusion dans <code>develop</code> par pull request, relue par un autre membre, CI verte obligatoire.</li>
+        <li>Messages de commit conventionnels : <code>feat(stock): …</code>, <code>fix(gateway): …</code>.</li>
+      </ul></div>
+    <div class="card"><h3>Gestion du projet</h3>
+      <ul>
+        <li><b>GitHub Projects</b> (tableau Kanban) : À faire → En cours → En revue → Terminé.</li>
+        <li>Une issue par fonctionnalité, liée à sa pull request.</li>
+        <li>Contrats d'API rédigés avant le code, partagés par toute l'équipe.</li>
+        <li>Point d'équipe chaque semaine : démo de bout en bout sur <code>develop</code>.</li>
+      </ul></div>
+  </div>
+  <h3>Structure du dépôt</h3>
+<pre style="background:var(--soft);border-radius:3mm;padding:4mm 5mm;font-size:9pt;line-height:1.45;margin:0 0 4mm;font-family:Consolas,monospace">MEDLINK_SSA12/
+├── Backend/
+│   ├── api-gateway/        ├── eureka-server/
+│   ├── user-service/       ├── request-service/
+│   ├── appointment-service/├── stock-service/
+│   ├── donation-service/   ├── matching-service/
+│   └── keycloak/           (realm, rôles, thème de connexion)
+├── Frontend/               (application React)
+├── Documentation/
+│   ├── Presentation/       (présentation PPT)
+│   └── Diagrams/           (architecture globale, parcours du don, inscription)
+├── docker-compose.yml
+├── .github/workflows/ci.yml
+└── README.md</pre>
+</section>
+
+<!-- ============ 8. PLANNING ============ -->
+<section>
+  <h2><span class="n">8</span>Le planning prévisionnel et les principaux risques</h2>
+  <table class="gantt">
+    <tr><th style="width:34%">Étape</th><th>S1</th><th>S2</th><th>S3</th><th>S4</th><th>S5</th><th>S6</th><th>S7</th><th>S8</th></tr>
+    <tr><td>Conception, contrats d'API, dépôt</td><td><div class="bar"></div></td><td><div class="bar"></div></td><td><div class="bar"></div></td><td><div class="bar"></div></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Infrastructure : Eureka, Gateway, Keycloak, Docker</td><td></td><td><div class="bar"></div></td><td><div class="bar"></div></td><td><div class="bar p"></div></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Microservices et bases de données</td><td></td><td></td><td><div class="bar"></div></td><td><div class="bar"></div></td><td><div class="bar"></div></td><td></td><td></td><td></td></tr>
+    <tr><td>Appels inter-services et résilience</td><td></td><td></td><td></td><td><div class="bar p"></div></td><td><div class="bar"></div></td><td><div class="bar"></div></td><td></td><td></td></tr>
+    <tr><td>Frontend React par rôle</td><td></td><td></td><td></td><td><div class="bar p"></div></td><td><div class="bar"></div></td><td><div class="bar"></div></td><td><div class="bar"></div></td><td></td></tr>
+    <tr><td>Tests de bout en bout, CI, corrections</td><td></td><td></td><td></td><td></td><td></td><td><div class="bar"></div></td><td><div class="bar"></div></td><td><div class="bar"></div></td></tr>
+    <tr><td>Répétition et démonstration finale</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><div class="bar"></div></td></tr>
+  </table>
+  <p class="note">S = semaine. La séance 4 correspond à la fin de la conception. Une barre claire signale une étape démarrée tôt sous forme de prototype.</p>
+
+  <h3>Principaux risques</h3>
+  <table>
+    <tr><th style="width:30%">Risque</th><th style="width:11%">Niveau</th><th>Réponse prévue</th></tr>
+    <tr><td>Six bases de données et Keycloak : la machine de démo manque de mémoire</td><td class="risk-h">Élevé</td><td>Limites mémoire par conteneur, healthchecks, démarrage en une commande testé à l'avance.</td></tr>
+    <tr><td>Contrats d'API divergents entre membres</td><td class="risk-h">Élevé</td><td>Contrats écrits avant le code, tests WireMock côté appelant, démo commune chaque semaine.</td></tr>
+    <tr><td>Panne d'un service pendant la démo</td><td class="risk-m">Moyen</td><td>Resilience4j sur chaque appel ; la panne devient elle-même un moment de la démo.</td></tr>
+    <tr><td>Intégration Keycloak (rôles, PKCE, inscription)</td><td class="risk-m">Moyen</td><td>Realm versionné dans le dépôt, comptes de test fixes, script de vérification des rôles.</td></tr>
+    <tr><td>Faux hôpitaux publiant de faux besoins</td><td class="risk-m">Moyen</td><td>Validation par un admin avant toute action ; données publiques anonymisées.</td></tr>
+    <tr><td>Retard du frontend par rapport au backend</td><td class="risk-l">Faible</td><td>Bibliothèque de composants commune et données simulées (MSW) pour avancer en parallèle.</td></tr>
+  </table>
+</section>
+
+<!-- ============ BLACKBOARD ============ -->
+<section class="page">
+  <h2>Informations pour le rendu Blackboard</h2>
+  <div class="bb">
+    <table>
+      <tr><td style="width:34%"><b>Nom du projet</b></td><td>MediLink — Le bon don, au bon endroit, au bon moment</td></tr>
+      <tr><td><b>Membres de l'équipe</b></td><td>Omar Ben Dhieb · Hamza Gassoumi · Aziz Zarouk</td></tr>
+      <tr><td><b>Dépôt Git public</b></td><td>https://github.com/Gassoumi02/MEDLINK_SSA12</td></tr>
+      <tr><td><b>Présentation</b></td><td>https://github.com/Gassoumi02/MEDLINK_SSA12/tree/main/Documentation/Presentation</td></tr>
+      <tr><td><b>Diagramme d'architecture globale</b></td><td>https://github.com/Gassoumi02/MEDLINK_SSA12/blob/main/Documentation/Diagrams/architecture-globale.svg</td></tr>
+    </table>
+  </div>
+  <h3>État d'avancement à la séance 4</h3>
+  <p>La conception est terminée et un premier prototype démontre déjà le parcours complet : les six microservices, la Gateway, Eureka et Keycloak démarrent avec Docker Compose, et le scénario « besoin → alerte → rendez-vous → don → stock » passe de bout en bout. Les semaines suivantes servent à stabiliser, compléter les écrans, renforcer les tests et préparer la démonstration finale.</p>
+</section>
+
+</body>
+</html>
