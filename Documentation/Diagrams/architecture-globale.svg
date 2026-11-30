@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6E6E73"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" fill="#FFFFFF"/>
+
+  <!-- Frontend -->
+  <rect x="370" y="18" width="220" height="54" rx="12" fill="#2A0714"/>
+  <text x="480" y="41" text-anchor="middle" fill="#FFF4F6" font-size="15" font-weight="700">Frontend React</text>
+  <text x="480" y="60" text-anchor="middle" fill="#FFB3C3" font-size="12">keycloak-js · port 3000</text>
+
+  <!-- Gateway -->
+  <rect x="370" y="112" width="220" height="54" rx="12" fill="#D3003F"/>
+  <text x="480" y="135" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">API Gateway</text>
+  <text x="480" y="154" text-anchor="middle" fill="#FFE4EA" font-size="12">Spring Cloud Gateway · 8080</text>
+  <line x1="480" y1="72" x2="480" y2="110" stroke="#6E6E73" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="488" y="95" fill="#6E6E73" font-size="11">HTTPS + JWT</text>
+
+  <!-- Keycloak / Eureka -->
+  <rect x="700" y="112" width="220" height="54" rx="12" fill="#EEF0FF" stroke="#4F46E5"/>
+  <text x="810" y="135" text-anchor="middle" fill="#312E81" font-size="15" font-weight="700">Keycloak</text>
+  <text x="810" y="154" text-anchor="middle" fill="#4338CA" font-size="12">Authentification · rôles · 8180</text>
+  <line x1="592" y1="139" x2="698" y2="139" stroke="#4F46E5" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text x="645" y="131" text-anchor="middle" fill="#4338CA" font-size="11">vérifie le jeton</text>
+
+  <rect x="40" y="112" width="220" height="54" rx="12" fill="#E8F6F6" stroke="#0A7878"/>
+  <text x="150" y="135" text-anchor="middle" fill="#0A4D4D" font-size="15" font-weight="700">Eureka Server</text>
+  <text x="150" y="154" text-anchor="middle" fill="#0A6B6B" font-size="12">Registre de services · 8761</text>
+  <line x1="368" y1="139" x2="262" y2="139" stroke="#0A7878" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text x="315" y="131" text-anchor="middle" fill="#0A6B6B" font-size="11">découverte</text>
+
+  <!-- fan-out lines gateway -> services -->
+  <g stroke="#AEAEB2" stroke-width="1.3" fill="none">
+    <path d="M480 166 C480 200 89 196 89 228" marker-end="url(#a)"/>
+    <path d="M480 166 C480 200 245 196 245 228" marker-end="url(#a)"/>
+    <path d="M480 166 C480 200 401 196 401 228" marker-end="url(#a)"/>
+    <path d="M480 166 C480 200 557 196 557 228" marker-end="url(#a)"/>
+    <path d="M480 166 C480 200 713 196 713 228" marker-end="url(#a)"/>
+    <path d="M480 166 C480 200 869 196 869 228" marker-end="url(#a)"/>
+  </g>
+
+  <!-- services -->
+  <g font-size="12">
+    <g transform="translate(20 230)"><rect width="138" height="64" rx="12" fill="#F5F6FA" stroke="#1D1D1F" stroke-width="1.2"/>
+      <text x="69" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="#1D1D1F">User</text>
+      <text x="69" y="47" text-anchor="middle" fill="#6E6E73">user-service · 8081</text></g>
+    <g transform="translate(176 230)"><rect width="138" height="64" rx="12" fill="#F5F6FA" stroke="#1D1D1F" stroke-width="1.2"/>
+      <text x="69" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="#1D1D1F">Request</text>
+      <text x="69" y="47" text-anchor="middle" fill="#6E6E73">request-service · 8082</text></g>
+    <g transform="translate(332 230)"><rect width="138" height="64" rx="12" fill="#F5F6FA" stroke="#1D1D1F" stroke-width="1.2"/>
+      <text x="69" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="#1D1D1F">Appointment</text>
+      <text x="69" y="47" text-anchor="middle" fill="#6E6E73">appointment · 8083</text></g>
+    <g transform="translate(488 230)"><rect width="138" height="64" rx="12" fill="#F5F6FA" stroke="#1D1D1F" stroke-width="1.2"/>
+      <text x="69" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="#1D1D1F">Stock</text>
+      <text x="69" y="47" text-anchor="middle" fill="#6E6E73">stock-service · 8084</text></g>
+    <g transform="translate(644 230)"><rect width="138" height="64" rx="12" fill="#F5F6FA" stroke="#1D1D1F" stroke-width="1.2"/>
+      <text x="69" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="#1D1D1F">Donation</text>
+      <text x="69" y="47" text-anchor="middle" fill="#6E6E73">donation · 8085</text></g>
+    <g transform="translate(800 230)"><rect width="138" height="64" rx="12" fill="#F5F6FA" stroke="#1D1D1F" stroke-width="1.2"/>
+      <text x="69" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="#1D1D1F">Matching</text>
+      <text x="69" y="47" text-anchor="middle" fill="#6E6E73">matching · 8086</text></g>
+  </g>
+
+  <!-- databases -->
+  <g font-size="12" fill="#1D1D1F">
+    <g stroke="#AEAEB2" stroke-width="1.2">
+      <line x1="89" y1="294" x2="89" y2="330"/><line x1="245" y1="294" x2="245" y2="330"/><line x1="401" y1="294" x2="401" y2="330"/>
+      <line x1="557" y1="294" x2="557" y2="330"/><line x1="713" y1="294" x2="713" y2="330"/><line x1="869" y1="294" x2="869" y2="330"/>
+    </g>
+    <g transform="translate(29 330)"><rect width="120" height="40" rx="20" fill="#FFE4E2"/><text x="60" y="25" text-anchor="middle">PostgreSQL</text></g>
+    <g transform="translate(185 330)"><rect width="120" height="40" rx="20" fill="#FFE4E2"/><text x="60" y="25" text-anchor="middle">MongoDB</text></g>
+    <g transform="translate(341 330)"><rect width="120" height="40" rx="20" fill="#FFE4E2"/><text x="60" y="25" text-anchor="middle">MySQL</text></g>
+    <g transform="translate(497 330)"><rect width="120" height="40" rx="20" fill="#FFE4E2"/><text x="60" y="25" text-anchor="middle">Neo4j</text></g>
+    <g transform="translate(653 330)"><rect width="120" height="40" rx="20" fill="#FFE4E2"/><text x="60" y="25" text-anchor="middle">Elasticsearch</text></g>
+    <g transform="translate(809 330)"><rect width="120" height="40" rx="20" fill="#FFE4E2"/><text x="60" y="25" text-anchor="middle">Redis</text></g>
+  </g>
+
+  <!-- inter-service calls -->
+  <rect x="20" y="392" width="918" height="112" rx="12" fill="#F9F9FB" stroke="#E5E5EA"/>
+  <text x="40" y="418" font-size="13" font-weight="700" fill="#1D1D1F">Appels entre services (OpenFeign + Resilience4j, jeton relayé)</text>
+  <g font-size="12" fill="#3A3A3C">
+    <text x="40" y="442">Request → User : vérifie que l'hôpital existe et est validé</text>
+    <text x="40" y="462">Matching → Request, User, Donation : besoin, donneurs, éligibilité</text>
+    <text x="40" y="482">Appointment → Matching : réserve seulement pour un donneur alerté</text>
+    <text x="500" y="442">Appointment → Donation : enregistre le don à la fin du rendez-vous</text>
+    <text x="500" y="462">Donation → Stock : met à jour le stock (reprise automatique)</text>
+    <text x="500" y="482">User → Keycloak (admin API) : attribue les rôles après validation</text>
+  </g>
+</svg>
